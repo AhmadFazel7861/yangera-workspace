@@ -1,6 +1,8 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 
+from . import views
+
 urlpatterns = [
     path("login/", auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
@@ -22,4 +24,8 @@ urlpatterns = [
     path("password-reset-complete/", auth_views.PasswordResetCompleteView.as_view(
         template_name="registration/password_reset_complete.html",
     ), name="password_reset_complete"),
+
+    # Temporary RBAC test views — remove once real protected pages exist (Phase 7+)
+    path("test/admin-only/", views.admin_only_test_view, name="test_admin_only"),
+    path("test/management-only/", views.ManagementOnlyTestView.as_view(), name="test_management_only"),
 ]
