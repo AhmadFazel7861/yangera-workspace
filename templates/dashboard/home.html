@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block title %}Dashboard - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="mb-4">
+    <h4>Welcome back, {{ user.first_name|default:user.username }} 👋</h4>
+    <p class="text-muted">Here's what's happening in your workspace today.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">My Tasks</div>
+            <div class="fs-3 fw-semibold">—</div>
+            <div class="text-muted small">Coming in Phase 15</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">Active Projects</div>
+            <div class="fs-3 fw-semibold">—</div>
+            <div class="text-muted small">Coming in Phase 16</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">Unread Messages</div>
+            <div class="fs-3 fw-semibold">—</div>
+            <div class="text-muted small">Coming in Phase 12</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">Leave Balance</div>
+            <div class="fs-3 fw-semibold">—</div>
+            <div class="text-muted small">Coming in Phase 20</div>
+        </div>
+    </div>
+</div>
+
+{% if show_management_widgets %}
+<div class="card p-3 mb-4">
+    <h6 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Management Overview</h6>
+    <p class="text-muted small mb-0">Team performance, attendance summaries, and pending approvals will appear here once Attendance (Phase 19) and Leave Management (Phase 20) are built.</p>
+</div>
+{% endif %}
+
+<div class="card p-3">
+    <h6 class="mb-3"><i class="fa-solid fa-bullhorn me-2 text-primary"></i>Company Announcements</h6>
+    <p class="text-muted small mb-0">No announcements yet. This section will connect to the Company Wiki/Announcements feature later in the build.</p>
+</div>
+{% endblock %}

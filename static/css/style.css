@@ -32,3 +32,112 @@ body {
     justify-content: center;
     padding: 1.5rem;
 }
+/* ---- App Shell (Phase 7) ---- */
+
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: 240px;
+    background-color: #ffffff;
+    border-right: 1px solid #e9ecef;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.25rem 1.25rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--yw-primary);
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0.75rem 0;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.sidebar-nav li a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 1.25rem;
+    color: #495057;
+    text-decoration: none;
+    font-size: 0.92rem;
+    border-radius: 0;
+}
+
+.sidebar-nav li a:hover {
+    background-color: #f1f2f9;
+    color: var(--yw-primary);
+}
+
+.sidebar-nav li a.active {
+    background-color: #eef0fd;
+    color: var(--yw-primary);
+    font-weight: 600;
+    border-left: 3px solid var(--yw-primary);
+}
+
+.sidebar-nav li.disabled {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 1.25rem;
+    color: #adb5bd;
+    font-size: 0.92rem;
+    cursor: not-allowed;
+}
+
+.sidebar-section-label {
+    padding: 1rem 1.25rem 0.35rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #adb5bd;
+    font-weight: 600;
+}
+
+.app-main {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem 1.5rem;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.topbar-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.app-content {
+    padding: 1.75rem;
+    flex-grow: 1;
+}
+
+@media (max-width: 768px) {
+    .app-sidebar {
+        display: none; /* Full mobile-responsive sidebar (collapsible) planned for later polish pass */
+    }
+}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="app-wrapper">
+
+    <nav class="app-sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-diagram-project"></i>
+            <span>Yangera Workspace</span>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'dashboard_home' %}" class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'profile_view' %}" class="{% if request.resolver_match.url_name == 'profile_view' or request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
+                    <i class="fa-solid fa-user"></i> My Profile
+                </a>
+            </li>
+
+            <li class="sidebar-section-label">Workspace</li>
+            <li class="disabled" title="Coming soon"><i class="fa-solid fa-comments"></i> Chat</li>
+            <li class="disabled" title="Coming soon"><i class="fa-solid fa-list-check"></i> Tasks</li>
+            <li class="disabled" title="Coming soon"><i class="fa-solid fa-diagram-project"></i> Projects</li>
+            <li class="disabled" title="Coming soon"><i class="fa-solid fa-folder-open"></i> Files</li>
+            <li class="disabled" title="Coming soon"><i class="fa-solid fa-calendar-days"></i> Calendar</li>
+
+            {% if user.is_admin or user.is_super_admin %}
+                <li class="sidebar-section-label">Management</li>
+                <li class="disabled" title="Coming soon"><i class="fa-solid fa-users"></i> Employee Directory</li>
+                <li class="disabled" title="Coming soon"><i class="fa-solid fa-user-shield"></i> Admin Panel</li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="topbar-spacer"></div>
+            <div class="topbar-user dropdown">
+                <button class="btn dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                    <img src="{{ user.profile.avatar_url }}" alt="Avatar" class="topbar-avatar">
+                    <span>{{ user.get_full_name|default:user.username }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% url 'profile_view' %}"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Log Out</a></li>
+                </ul>
+            </div>
+        </header>
+
+        <main class="app-content">
+            {% block page_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}
