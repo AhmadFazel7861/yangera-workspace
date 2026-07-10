@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.dashboard",
     "apps.branding",
     "apps.notifications",
+    "apps.directory",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -40,6 +41,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.ForcePasswordChangeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

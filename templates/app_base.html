@@ -35,7 +35,11 @@
 
             {% if user.is_admin or user.is_super_admin %}
                 <li class="sidebar-section-label">Management</li>
-                <li class="disabled" title="Coming soon"><i class="fa-solid fa-users"></i> Employee Directory</li>
+                <li>
+                    <a href="{% url 'employee_list' %}" class="{% if 'directory' in request.path %}active{% endif %}">
+                        <i class="fa-solid fa-users"></i> Employee Directory
+                    </a>
+                </li>
                 <li class="disabled" title="Coming soon"><i class="fa-solid fa-user-shield"></i> Admin Panel</li>
             {% endif %}
         </ul>

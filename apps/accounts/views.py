@@ -7,6 +7,8 @@ from .constants import ADMIN_ROLES, MANAGEMENT_ROLES
 from .decorators import role_required
 from .forms import UserProfileForm, UserUpdateForm
 from .mixins import RoleRequiredMixin
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import SetPasswordForm
 
 
 @login_required
@@ -59,3 +61,24 @@ class ManagementOnlyTestView(RoleRequiredMixin, View):
             "accounts/rbac_test.html",
             {"page_name": "Management Only (class-based view)"},
         )
+
+@login_required
+def force_password_change_view(request):
+    """
+    Shown to any user with must_change_password=True (new employees
+    created via the Directory). They cannot access anything else
+    until they set their own password — enforced by the middleware below.
+    """
+    if request.method == "POST":
+        form = SetPasswordForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            user.must_change_password = False
+            user.save(update_fields=["must_change_password"])
+            update_session_auth_hash(request, user)  # keeps them logged in after password change
+            messages.success(request, "Your password has been set successfully.")
+            return redirect("dashboard_home")
+    else:
+        form = SetPasswordForm(request.user)
+
+    return render(request, "registration/force_password_change.html", {"form": form})

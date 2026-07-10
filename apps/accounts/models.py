@@ -28,6 +28,10 @@ class CustomUser(AbstractUser):
         default=True,
         help_text="Set to False when an employee leaves the company, instead of deleting their account.",
     )
+    must_change_password = models.BooleanField(
+        default=False,
+        help_text="If True, user is forced to set a new password before accessing the platform.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

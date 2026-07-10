@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+{% block title %}{{ employee.get_full_name }} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<a href="{% url 'employee_list' %}" class="text-decoration-none small text-muted mb-3 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to Directory</a>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div class="d-flex gap-3">
+            <img src="{{ employee.profile.avatar_url }}" class="rounded-circle" style="width: 72px; height: 72px; object-fit: cover;">
+            <div>
+                <h4 class="mb-0">{{ employee.get_full_name|default:employee.username }}</h4>
+                <p class="text-muted mb-1">{{ employee.get_role_display }} {% if employee.profile.job_title %}— {{ employee.profile.job_title }}{% endif %}</p>
+                {% if employee.is_active_employee %}
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger-subtle text-danger">Inactive</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'employee_update' employee.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+            <form method="post" action="{% url 'employee_toggle_active' employee.id %}">
+                {% csrf_token %}
+                {% if employee.is_active_employee %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                {% else %}
+                    <button type="submit" class="btn btn-outline-success btn-sm">Reactivate</button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row small">
+        <div class="col-md-6 mb-2"><strong>Username:</strong> {{ employee.username }}</div>
+        <div class="col-md-6 mb-2"><strong>Email:</strong> {{ employee.email|default:"—" }}</div>
+        <div class="col-md-6 mb-2"><strong>Phone:</strong> {{ employee.phone_number|default:"—" }}</div>
+        <div class="col-md-6 mb-2"><strong>Department:</strong> {{ employee.profile.department|default:"—" }}</div>
+        <div class="col-md-6 mb-2"><strong>Joined:</strong> {{ employee.created_at|date:"M d, Y" }}</div>
+    </div>
+</div>
+{% endblock %}

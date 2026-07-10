@@ -31,4 +31,5 @@ urlpatterns = [
     # Temporary RBAC test views — remove once real protected pages exist (Phase 7+)
     path("test/admin-only/", views.admin_only_test_view, name="test_admin_only"),
     path("test/management-only/", views.ManagementOnlyTestView.as_view(), name="test_management_only"),
+    path("force-password-change/", views.force_password_change_view, name="force_password_change"),
 ]

@@ -1,0 +1,64 @@
+{% extends "app_base.html" %}
+{% block title %}{% if mode == "create" %}Add Employee{% else %}Edit Employee{% endif %} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="card p-4" style="max-width: 600px;">
+    <h4 class="mb-4">{% if mode == "create" %}Add New Employee{% else %}Edit {{ employee.get_full_name }}{% endif %}</h4>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if mode == "create" %}
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                {{ form.username }}
+            </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">First Name</label>
+                {{ form.first_name }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Last Name</label>
+                {{ form.last_name }}
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            {{ form.email }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Phone Number</label>
+            {{ form.phone_number }}
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Job Title</label>
+                {{ form.job_title }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Department</label>
+                {{ form.department }}
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Role</label>
+            {{ form.role }}
+        </div>
+
+        {% if mode == "edit" %}
+            <div class="form-check mb-3">
+                {{ form.is_active_employee }}
+                <label class="form-check-label">Active Employee</label>
+            </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if mode == "create" %}Create Employee{% else %}Save Changes{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
