@@ -64,6 +64,16 @@ class UserProfile(models.Model):
     profile data is only needed on profile-related pages.
     """
 
+    class Theme(models.TextChoices):
+        LIGHT = "LIGHT", "Light"
+        DARK = "DARK", "Dark"
+
+    theme_preference = models.CharField(
+        max_length=10,
+        choices=Theme.choices,
+        default=Theme.LIGHT,
+    )
+
     user = models.OneToOneField(
         CustomUser,
         on_delete=models.CASCADE,

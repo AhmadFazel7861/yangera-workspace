@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     # Local apps
     "apps.accounts",
     "apps.dashboard",
+    "apps.branding",
+    "apps.notifications",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -55,6 +57,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.branding.context_processors.company_branding",
+                "apps.notifications.context_processors.notifications_context",
             ],
         },
     },

@@ -1,0 +1,16 @@
+{% if notifications %}
+    {% for n in notifications %}
+        <form method="post" action="{% url 'mark_notification_read' n.id %}" class="notif-item-form">
+            {% csrf_token %}
+            <button type="submit" class="notif-item {% if not n.is_read %}unread{% endif %}">
+                <i class="{{ n.icon }} notif-icon"></i>
+                <div class="notif-text">
+                    <div class="notif-message">{{ n.message }}</div>
+                    <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+                </div>
+            </button>
+        </form>
+    {% endfor %}
+{% else %}
+    <div class="notif-empty">No notifications yet.</div>
+{% endif %}
