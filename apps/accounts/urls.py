@@ -25,6 +25,9 @@ urlpatterns = [
         template_name="registration/password_reset_complete.html",
     ), name="password_reset_complete"),
 
+    path("profile/", views.profile_view, name="profile_view"),
+    path("profile/edit/", views.profile_edit_view, name="profile_edit"),
+
     # Temporary RBAC test views — remove once real protected pages exist (Phase 7+)
     path("test/admin-only/", views.admin_only_test_view, name="test_admin_only"),
     path("test/management-only/", views.ManagementOnlyTestView.as_view(), name="test_management_only"),

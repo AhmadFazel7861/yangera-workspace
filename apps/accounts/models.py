@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from .validators import validate_avatar_extension, validate_avatar_size
+
 
 class CustomUser(AbstractUser):
     """
@@ -47,3 +49,47 @@ class CustomUser(AbstractUser):
     @property
     def is_employee(self):
         return self.role == self.Role.EMPLOYEE
+
+
+def avatar_upload_path(instance, filename):
+    """Store avatars under media/avatars/<user_id>/<filename>."""
+    return f"avatars/{instance.user.id}/{filename}"
+
+
+class UserProfile(models.Model):
+    """
+    Extended profile information for a CustomUser. Kept as a separate
+    model (instead of adding fields directly to CustomUser) because
+    CustomUser is queried on every request for auth purposes, while
+    profile data is only needed on profile-related pages.
+    """
+
+    user = models.OneToOneField(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+    avatar = models.ImageField(
+        upload_to=avatar_upload_path,
+        blank=True,
+        null=True,
+        validators=[validate_avatar_extension, validate_avatar_size],
+        help_text="Profile picture. Max 3MB. JPG, PNG, or WEBP.",
+    )
+    bio = models.TextField(blank=True, max_length=500)
+    job_title = models.CharField(max_length=100, blank=True)
+    department = models.CharField(max_length=100, blank=True)
+    date_of_birth = models.DateField(blank=True, null=True)
+    address = models.CharField(max_length=255, blank=True)
+    emergency_contact_name = models.CharField(max_length=100, blank=True)
+    emergency_contact_phone = models.CharField(max_length=20, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Profile of {self.user.username}"
+
+    def avatar_url(self):
+        """Returns the uploaded avatar URL, or a default placeholder if none exists."""
+        if self.avatar and hasattr(self.avatar, "url"):
+            return self.avatar.url
+        return "/static/images/default-avatar.png"
