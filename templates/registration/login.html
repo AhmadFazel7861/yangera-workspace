@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login - Yangera Workspace{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card p-4" style="max-width: 400px; width: 100%;">
+        <h3 class="text-center mb-4">Yangera Workspace</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    Invalid username or password. Please try again.
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="id_username" class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" id="id_username" required autofocus>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password" class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" id="id_password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Log In</button>
+
+            <div class="text-center mt-3">
+                <a href="{% url 'password_reset' %}" class="small text-muted">Forgot your password?</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
