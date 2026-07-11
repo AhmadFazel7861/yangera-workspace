@@ -1,0 +1,41 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ group.name }} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="chat-layout">
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <h6 class="mb-0">Messages</h6>
+        </div>
+        {% include "chat/_conversation_list.html" %}
+    </div>
+
+    <div class="chat-thread">
+        <div class="chat-thread-header">
+            <div class="chat-group-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="flex-grow-1">
+                <div class="chat-conv-name">{{ group.name }}</div>
+                <div class="chat-conv-preview text-muted">{{ group.member_count }} members</div>
+            </div>
+            <a href="{% url 'group_members' group.id %}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-gear"></i></a>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" data-group-id="{{ group.id }}" data-current-user-id="{{ request.user.id }}" data-mode="group">
+            {% include "chat/_group_messages.html" with messages_list=messages_list %}
+        </div>
+
+        <form id="chat-send-form" method="post" class="chat-send-form">
+            {% csrf_token %}
+            {{ form.body }}
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/theme-toggle.js' %}"></script>
+    <script src="{% static 'js/notifications.js' %}"></script>
+    <script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

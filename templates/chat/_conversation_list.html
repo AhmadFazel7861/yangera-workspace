@@ -14,7 +14,23 @@
             </div>
         </a>
         {% endwith %}
-    {% empty %}
-        <div class="text-center text-muted small py-4">No conversations yet.</div>
     {% endfor %}
+
+    {% for group in groups %}
+        <a href="{% url 'group_chat_conversation' group.id %}" class="chat-conv-item">
+            <div class="chat-group-icon chat-conv-avatar"><i class="fa-solid fa-users"></i></div>
+            <div class="chat-conv-info">
+                <div class="chat-conv-name">{{ group.name }}</div>
+                <div class="chat-conv-preview">
+                    {% with last=group.last_message %}
+                        {% if last %}{{ last.sender.username }}: {{ last.body|truncatechars:30 }}{% else %}No messages yet{% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </a>
+    {% endfor %}
+
+    {% if not conversations and not groups %}
+        <div class="text-center text-muted small py-4">No conversations yet.</div>
+    {% endif %}
 </div>

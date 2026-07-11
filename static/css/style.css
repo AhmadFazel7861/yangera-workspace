@@ -466,3 +466,28 @@ body {
     background-color: #262a35;
     color: var(--yw-text);
 }
+
+/* ---- Group Chat (Phase 12) ---- */
+
+.chat-group-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #eef0fd;
+    color: var(--yw-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.chat-bubble-sender {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--yw-primary);
+    margin-bottom: 2px;
+}
+
+[data-theme="dark"] .chat-group-icon {
+    background-color: #262a35;
+}

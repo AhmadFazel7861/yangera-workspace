@@ -71,3 +71,78 @@ class Message(models.Model):
 
     def __str__(self):
         return f"{self.sender}: {self.body[:30]}"
+
+class GroupChat(models.Model):
+    """A named, multi-participant chat room. Separate from Conversation
+    (private 1-on-1 chat) since group chat has its own concerns:
+    membership management, group admins, join/leave events."""
+
+    name = models.CharField(max_length=100)
+    description = models.CharField(max_length=255, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="created_groups",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.name
+
+    def last_message(self):
+        return self.messages.order_by("-created_at").first()
+
+    def member_count(self):
+        return self.memberships.count()
+
+    def is_member(self, user):
+        return self.memberships.filter(user=user).exists()
+
+    def is_admin_of_group(self, user):
+        return self.memberships.filter(user=user, is_group_admin=True).exists()
+
+    def unread_count_for(self, user):
+        try:
+            membership = self.memberships.get(user=user)
+        except GroupChatMembership.DoesNotExist:
+            return 0
+        return self.messages.filter(created_at__gt=membership.last_read_at).exclude(sender=user).count()
+
+
+class GroupChatMembership(models.Model):
+    """Join table: which users belong to which group, and who administers it."""
+
+    group = models.ForeignKey(GroupChat, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="group_memberships")
+    is_group_admin = models.BooleanField(default=False)
+    joined_at = models.DateTimeField(auto_now_add=True)
+    last_read_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "user"], name="unique_group_membership")
+        ]
+
+    def __str__(self):
+        return f"{self.user} in {self.group}"
+
+
+class GroupMessage(models.Model):
+    group = models.ForeignKey(GroupChat, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_group_messages")
+    body = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["group", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.sender} in {self.group}: {self.body[:30]}"        

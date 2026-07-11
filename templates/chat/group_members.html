@@ -1,0 +1,50 @@
+{% extends "app_base.html" %}
+{% block title %}{{ group.name }} Members - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<a href="{% url 'group_chat_conversation' group.id %}" class="text-decoration-none small text-muted mb-3 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to {{ group.name }}</a>
+
+<div class="card p-4" style="max-width: 600px;">
+    <h5 class="mb-3">{{ group.name }} — Members</h5>
+
+    <ul class="list-group mb-4">
+        {% for membership in memberships %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ membership.user.profile.avatar_url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                    {{ membership.user.get_full_name|default:membership.user.username }}
+                    {% if membership.is_group_admin %}<span class="badge bg-light text-dark ms-1">Admin</span>{% endif %}
+                </div>
+                {% if is_group_admin and membership.user != request.user %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="user_id" value="{{ membership.user.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if is_group_admin %}
+        <h6 class="mb-3">Add Member</h6>
+        {% if available_to_add %}
+            <div class="d-flex flex-wrap gap-2">
+                {% for user in available_to_add %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-solid fa-plus me-1"></i>{{ user.get_full_name|default:user.username }}
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted small">All employees are already in this group.</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

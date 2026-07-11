@@ -4,8 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!messagesContainer || !sendForm) return;
 
-    const conversationId = messagesContainer.dataset.conversationId;
-    const currentUserId = messagesContainer.dataset.currentUserId;
+    const mode = messagesContainer.dataset.mode === "group" ? "group" : "private";
+    const threadId = mode === "group" ? messagesContainer.dataset.groupId : messagesContainer.dataset.conversationId;
 
     function getCsrfToken() {
         const name = "csrftoken";
@@ -29,9 +29,15 @@ document.addEventListener("DOMContentLoaded", function () {
         return rows[rows.length - 1].dataset.messageId;
     }
 
+    function pollUrl(afterId) {
+        return mode === "group"
+            ? `/chat/group/${threadId}/poll/?after_id=${afterId}`
+            : `/chat/${threadId}/poll/?after_id=${afterId}`;
+    }
+
     function pollForNewMessages() {
         const afterId = getLastMessageId();
-        fetch(`/chat/${conversationId}/poll/?after_id=${afterId}`)
+        fetch(pollUrl(afterId))
             .then((response) => response.text())
             .then((html) => {
                 if (html.trim()) {
@@ -58,7 +64,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch((error) => console.error("Failed to send message:", error));
     });
 
-    // Send on Enter, allow Shift+Enter for a new line.
     const textarea = sendForm.querySelector("textarea");
     if (textarea) {
         textarea.addEventListener("keydown", function (event) {

@@ -1,0 +1,11 @@
+{% for message in messages_list %}
+    <div class="chat-bubble-row {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}" data-message-id="{{ message.id }}">
+        <div class="chat-bubble">
+            {% if message.sender_id != request.user.id %}
+                <div class="chat-bubble-sender">{{ message.sender.get_full_name|default:message.sender.username }}</div>
+            {% endif %}
+            {{ message.body|linebreaksbr }}
+            <div class="chat-bubble-time">{{ message.created_at|time:"H:i" }}</div>
+        </div>
+    </div>
+{% endfor %}
