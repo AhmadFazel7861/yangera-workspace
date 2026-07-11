@@ -1,0 +1,80 @@
+{% extends "app_base.html" %}
+{% block title %}Files - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <nav class="small">
+        <a href="{% url 'file_manager_root' %}" class="text-decoration-none">Files</a>
+        {% for crumb in breadcrumbs %}
+            / <a href="{% url 'file_manager_folder' crumb.id %}" class="text-decoration-none">{{ crumb.name }}</a>
+        {% endfor %}
+    </nav>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#newFolderModal">
+            <i class="fa-solid fa-folder-plus me-1"></i>New Folder
+        </button>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#uploadFileModal">
+            <i class="fa-solid fa-upload me-1"></i>Upload
+        </button>
+    </div>
+</div>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <tbody>
+            {% for folder in subfolders %}
+                <tr>
+                    <td style="width: 40px;"><i class="fa-solid fa-folder text-warning fs-5"></i></td>
+                    <td><a href="{% url 'file_manager_folder' folder.id %}" class="text-decoration-none fw-semibold">{{ folder.name }}</a></td>
+                    <td class="text-muted small">Folder</td>
+                    <td class="text-muted small">{{ folder.created_at|date:"M d, Y" }}</td>
+                    <td></td>
+                </tr>
+            {% endfor %}
+            {% for file in files %}
+                <tr>
+                    <td><i class="fa-solid fa-file text-primary fs-5"></i></td>
+                    <td>{{ file.original_filename }}</td>
+                    <td class="text-muted small">{{ file.file_size_display }}</td>
+                    <td class="text-muted small">{{ file.uploaded_at|date:"M d, Y" }} by {{ file.uploaded_by.username }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'file_download' file.id %}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-download"></i></a>
+                        {% if file.uploaded_by == request.user or request.user.is_admin or request.user.is_super_admin %}
+                            <a href="{% url 'file_delete' file.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this file?');"><i class="fa-solid fa-trash"></i></a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if not subfolders and not files %}
+                <tr><td colspan="5" class="text-center text-muted py-4">This folder is empty.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% include "files/upload_modal.html" %}
+
+<div class="modal fade" id="newFolderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% if current_folder %}{% url 'folder_create_sub' current_folder.id %}{% else %}{% url 'folder_create' %}{% endif %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h6 class="modal-title">New Folder</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">{{ folder_form.name }}</div>
+                    <div class="form-check">
+                        {{ folder_form.is_company_wide }}
+                        <label class="form-check-label">Visible to all employees</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

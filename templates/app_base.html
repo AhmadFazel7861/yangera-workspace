@@ -34,7 +34,11 @@
             </li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-list-check"></i> Tasks</li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-diagram-project"></i> Projects</li>
-            <li class="disabled" title="Coming soon"><i class="fa-solid fa-folder-open"></i> Files</li>
+            <li>
+                <a href="{% url 'file_manager_root' %}" class="{% if '/files/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-folder-open"></i> Files
+                </a>
+            </li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-calendar-days"></i> Calendar</li>
 
             {% if user.is_admin or user.is_super_admin %}

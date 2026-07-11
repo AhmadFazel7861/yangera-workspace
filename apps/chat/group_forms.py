@@ -23,6 +23,8 @@ class GroupChatCreateForm(forms.ModelForm):
 
 
 class GroupMessageForm(forms.ModelForm):
+    attachment_file = forms.FileField(required=False, widget=forms.FileInput(attrs={"class": "d-none", "id": "chat-file-input"}))
+
     class Meta:
         model = GroupMessage
         fields = ["body"]
@@ -34,3 +36,9 @@ class GroupMessageForm(forms.ModelForm):
                 "autocomplete": "off",
             }),
         }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get("body") and not cleaned_data.get("attachment_file"):
+            raise forms.ValidationError("Message cannot be empty.")
+        return cleaned_data

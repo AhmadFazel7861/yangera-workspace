@@ -1,8 +1,17 @@
 {% for message in messages_list %}
     <div class="chat-bubble-row {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}" data-message-id="{{ message.id }}">
         <div class="chat-bubble">
+
             {{ message.body|linebreaksbr }}
+
+            {% if message.attachment %}
+                <a href="{% url 'file_download' message.attachment.id %}" class="chat-attachment-link">
+                    <i class="fa-solid fa-paperclip me-1"></i>{{ message.attachment.original_filename }}
+                </a>
+            {% endif %}
+
             <div class="chat-bubble-time">{{ message.created_at|time:"H:i" }}</div>
+
         </div>
     </div>
 {% endfor %}

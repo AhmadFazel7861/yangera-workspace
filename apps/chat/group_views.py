@@ -51,21 +51,33 @@ def group_conversation_view(request, group_id):
     membership = GroupChatMembership.objects.get(group=group, user=request.user)
 
     if request.method == "POST":
-        form = GroupMessageForm(request.POST)
+        form = GroupMessageForm(request.POST, request.FILES)
         if form.is_valid():
             message = form.save(commit=False)
             message.group = group
             message.sender = request.user
+
+            uploaded = request.FILES.get("attachment_file")
+            if uploaded:
+                from apps.files.models import FileUpload
+                file_obj = FileUpload.objects.create(
+                    file=uploaded,
+                    original_filename=uploaded.name,
+                    uploaded_by=request.user,
+                    file_size=uploaded.size,
+                )
+                message.attachment = file_obj
+
             message.save()
 
-            group.save()  # bump updated_at
+            group.save()
 
             other_members = group.memberships.exclude(user=request.user).select_related("user")
             for member_ship in other_members:
                 create_notification(
                     recipient=member_ship.user,
                     title=f"New message in {group.name}",
-                    message=f"{request.user.get_full_name() or request.user.username}: {message.body[:60]}",
+                    message=(message.body[:60] if message.body else f"Sent a file: {message.attachment.original_filename}"),
                     category=Notification.Category.CHAT,
                     link=f"/chat/group/{group.id}/",
                     related_object=message,

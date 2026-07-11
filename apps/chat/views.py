@@ -44,19 +44,31 @@ def conversation_view(request, conversation_id):
     conversation.messages.filter(is_read=False).exclude(sender=request.user).update(is_read=True)
 
     if request.method == "POST":
-        form = MessageForm(request.POST)
+        form = MessageForm(request.POST, request.FILES)
         if form.is_valid():
             message = form.save(commit=False)
             message.conversation = conversation
             message.sender = request.user
+
+            uploaded = request.FILES.get("attachment_file")
+            if uploaded:
+                from apps.files.models import FileUpload
+                file_obj = FileUpload.objects.create(
+                    file=uploaded,
+                    original_filename=uploaded.name,
+                    uploaded_by=request.user,
+                    file_size=uploaded.size,
+                )
+                message.attachment = file_obj
+
             message.save()
 
-            conversation.save()  # bumps updated_at via auto_now, so inbox re-sorts correctly
+            conversation.save()
 
             create_notification(
                 recipient=other_user,
                 title=f"New message from {request.user.get_full_name() or request.user.username}",
-                message=message.body[:80],
+                message=message.body[:80] if message.body else f"Sent a file: {message.attachment.original_filename}",
                 category=Notification.Category.CHAT,
                 link=f"/chat/{conversation.id}/",
                 related_object=message,

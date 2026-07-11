@@ -491,3 +491,19 @@ body {
 [data-theme="dark"] .chat-group-icon {
     background-color: #262a35;
 }
+
+/* ---- File Manager & Chat Attachments (Phase 13) ---- */
+
+.chat-attachment-link {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.chat-file-preview {
+    padding: 0 1rem 0.5rem;
+    font-size: 0.8rem;
+    color: #6c757d;
+}

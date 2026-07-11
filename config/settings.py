@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.directory",
     "apps.chat",
+    "apps.files",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -132,3 +133,11 @@ LOGOUT_REDIRECT_URL = "login"
 # Email backend (development only — prints emails to the console instead of sending real ones)
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = "no-reply@yangeraworkspace.local"
+# File upload security limits (Phase 13)
+MAX_UPLOAD_SIZE_MB = 25
+ALLOWED_UPLOAD_EXTENSIONS = [
+    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+    ".txt", ".csv", ".zip", ".rar",
+    ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg",
+    ".mp4", ".mov", ".avi",
+]

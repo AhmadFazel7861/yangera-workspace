@@ -59,7 +59,17 @@ class Conversation(models.Model):
 class Message(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_messages")
-    body = models.TextField(max_length=4000)
+
+    body = models.TextField(max_length=4000, blank=True)
+
+    attachment = models.ForeignKey(
+        "files.FileUpload",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -135,7 +145,17 @@ class GroupChatMembership(models.Model):
 class GroupMessage(models.Model):
     group = models.ForeignKey(GroupChat, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_group_messages")
-    body = models.TextField(max_length=4000)
+
+    body = models.TextField(max_length=4000, blank=True)
+
+    attachment = models.ForeignKey(
+        "files.FileUpload",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

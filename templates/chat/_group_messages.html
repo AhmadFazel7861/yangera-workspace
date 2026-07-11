@@ -4,7 +4,15 @@
             {% if message.sender_id != request.user.id %}
                 <div class="chat-bubble-sender">{{ message.sender.get_full_name|default:message.sender.username }}</div>
             {% endif %}
+
             {{ message.body|linebreaksbr }}
+
+            {% if message.attachment %}
+                <a href="{% url 'file_download' message.attachment.id %}" class="chat-attachment-link">
+                    <i class="fa-solid fa-paperclip me-1"></i>{{ message.attachment.original_filename }}
+                </a>
+            {% endif %}
+
             <div class="chat-bubble-time">{{ message.created_at|time:"H:i" }}</div>
         </div>
     </div>
