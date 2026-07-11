@@ -1,0 +1,59 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ project.name }} - Kanban - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a href="{% url 'project_detail' project.id %}" class="text-decoration-none small text-muted d-inline-block mb-1"><i class="fa-solid fa-arrow-left me-1"></i>Back to {{ project.name }}</a>
+        <h4 class="mb-0">{{ project.name }} — Board</h4>
+    </div>
+    <a href="{% url 'task_create' %}?project={{ project.id }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Task</a>
+</div>
+
+<div class="kanban-board">
+    {% for column in columns %}
+        <div class="kanban-column" data-status="{{ column.status }}">
+            <div class="kanban-column-header">
+                <span>{{ column.label }}</span>
+                <span class="badge bg-light text-dark">{{ column.tasks|length }}</span>
+            </div>
+            <div class="kanban-column-body" data-status="{{ column.status }}">
+                {% for task in column.tasks %}
+                    <div class="kanban-card {% if task.is_overdue %}kanban-card-overdue{% endif %}"
+                         draggable="true"
+                         data-task-id="{{ task.id }}">
+                        <a href="{% url 'task_detail' task.id %}" class="kanban-card-title">{{ task.title }}</a>
+                        <div class="kanban-card-meta">
+                            <span class="badge
+                                {% if task.priority == 'URGENT' %}bg-danger
+                                {% elif task.priority == 'HIGH' %}bg-warning text-dark
+                                {% elif task.priority == 'MEDIUM' %}bg-info text-dark
+                                {% else %}bg-light text-dark{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                            {% if task.due_date %}
+                                <span class="kanban-card-due {% if task.is_overdue %}text-danger{% endif %}">
+                                    {{ task.due_date|date:"M d" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        {% if task.assigned_to %}
+                            <div class="kanban-card-assignee">
+                                <img src="{{ task.assigned_to.profile.avatar_url }}" class="kanban-avatar">
+                                <span>{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/theme-toggle.js' %}"></script>
+    <script src="{% static 'js/notifications.js' %}"></script>
+    <script src="{% static 'js/kanban.js' %}"></script>
+{% endblock %}

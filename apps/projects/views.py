@@ -95,3 +95,26 @@ def project_update(request, project_id):
         form = ProjectForm(instance=project)
 
     return render(request, "projects/project_form.html", {"form": form, "mode": "edit", "project": project})
+
+from apps.tasks.models import Task
+
+
+@login_required
+def project_kanban(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+
+    if not project.is_member(request.user) and not (request.user.is_admin or request.user.is_super_admin):
+        messages.error(request, "You don't have access to this project.")
+        return redirect("project_list")
+
+    tasks = project.tasks.select_related("assigned_to")
+
+    columns = []
+    for status_value, status_label in Task.Status.choices:
+        columns.append({
+            "status": status_value,
+            "label": status_label,
+            "tasks": tasks.filter(status=status_value),
+        })
+
+    return render(request, "projects/project_kanban.html", {"project": project, "columns": columns})

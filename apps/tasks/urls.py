@@ -8,5 +8,6 @@ urlpatterns = [
     path("<int:task_id>/", views.task_detail, name="task_detail"),
     path("<int:task_id>/edit/", views.task_update, name="task_update"),
     path("<int:task_id>/quick-status/", views.task_quick_status_update, name="task_quick_status"),
+    path("<int:task_id>/update-status-ajax/", views.task_update_status_ajax, name="task_update_status_ajax"),
     path("<int:task_id>/delete/", views.task_delete, name="task_delete"),
 ]

@@ -165,3 +165,32 @@ def task_delete(request, task_id):
         messages.error(request, "You don't have permission to delete this task.")
 
     return redirect("task_list")
+
+from django.http import JsonResponse
+
+
+@login_required
+def task_update_status_ajax(request, task_id):
+    """
+    AJAX-friendly status update, used by the Kanban board's drag-and-drop.
+    Returns JSON instead of redirecting, since this is called via fetch(),
+    not a normal form submission.
+    """
+    if request.method != "POST":
+        return JsonResponse({"error": "Invalid request method."}, status=405)
+
+    task = get_object_or_404(Task, id=task_id)
+    new_status = request.POST.get("status")
+
+    if new_status not in dict(Task.Status.choices):
+        return JsonResponse({"error": "Invalid status."}, status=400)
+
+    task.status = new_status
+    task.save()
+
+    return JsonResponse({
+        "success": True,
+        "task_id": task.id,
+        "new_status": task.status,
+        "is_overdue": task.is_overdue(),
+    })    
