@@ -14,6 +14,7 @@ urlpatterns = [
     path("tasks/", include("apps.tasks.urls")),
     path("projects/", include("apps.projects.urls")),
     path("attendance/", include("apps.attendance.urls")),
+    path("leave/", include("apps.leave.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 

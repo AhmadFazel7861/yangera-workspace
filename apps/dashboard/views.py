@@ -3,7 +3,8 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from apps.attendance.models import AttendanceRecord
-from apps.chat.models import Conversation, GroupChat, GroupChatMembership
+from apps.chat.models import Conversation, GroupChatMembership
+from apps.leave.models import LeaveBalance
 from apps.projects.models import Project
 from apps.tasks.models import Task
 
@@ -16,11 +17,9 @@ def dashboard_home(request):
     today = timezone.localdate()
     today_attendance = AttendanceRecord.objects.filter(employee=request.user, date=today).first()
 
-    # Unread private messages
     conversations = Conversation.objects.filter(participant_one=request.user) | Conversation.objects.filter(participant_two=request.user)
     unread_private = sum(c.unread_count_for(request.user) for c in conversations.distinct())
 
-    # Unread group messages
     unread_group = 0
     memberships = GroupChatMembership.objects.filter(user=request.user).select_related("group")
     for membership in memberships:
@@ -28,11 +27,16 @@ def dashboard_home(request):
 
     unread_messages_count = unread_private + unread_group
 
+    total_leave_remaining = sum(
+        b.remaining_days for b in LeaveBalance.objects.filter(employee=request.user, year=timezone.now().year)
+    )
+
     context = {
         "show_management_widgets": request.user.is_admin or request.user.is_super_admin or request.user.is_manager,
         "my_tasks_count": my_tasks_count,
         "active_projects_count": active_projects_count,
         "today_attendance": today_attendance,
         "unread_messages_count": unread_messages_count,
+        "total_leave_remaining": total_leave_remaining,
     }
     return render(request, "dashboard/home.html", context)

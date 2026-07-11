@@ -17,7 +17,9 @@
                     <td>{% if row.record.clock_in %}{{ row.record.clock_in|time:"H:i" }}{% else %}—{% endif %}</td>
                     <td>{% if row.record.clock_out %}{{ row.record.clock_out|time:"H:i" }}{% else %}—{% endif %}</td>
                     <td>
-                        {% if not row.record %}
+                        {% if row.on_leave %}
+                            <span class="badge bg-primary-subtle text-primary">On Leave</span>
+                        {% elif not row.record %}
                             <span class="badge bg-light text-dark">Absent</span>
                         {% elif row.record.is_late %}
                             <span class="badge bg-warning text-dark">Late</span>

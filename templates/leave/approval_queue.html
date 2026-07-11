@@ -1,0 +1,42 @@
+{% extends "app_base.html" %}
+{% block title %}Leave Approvals - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<h4 class="mb-3">Pending Leave Requests</h4>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th></th></tr></thead>
+        <tbody>
+            {% for req in pending_requests %}
+                <tr>
+                    <td>
+                        <img src="{{ req.employee.profile.avatar_url }}" class="rounded-circle me-2" style="width: 26px; height: 26px; object-fit: cover;">
+                        {{ req.employee.get_full_name|default:req.employee.username }}
+                    </td>
+                    <td>{{ req.leave_type.name }}</td>
+                    <td>{{ req.start_date|date:"M d" }} – {{ req.end_date|date:"M d, Y" }}</td>
+                    <td>{{ req.day_count }}</td>
+                    <td class="small text-muted">{{ req.reason|default:"—"|truncatechars:40 }}</td>
+                    <td>
+                        <form method="post" action="{% url 'review_leave_request' req.id %}" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'review_leave_request' req.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No pending requests.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

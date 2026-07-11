@@ -1,0 +1,54 @@
+{% extends "app_base.html" %}
+{% block title %}My Leave - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">My Leave</h4>
+    <a href="{% url 'request_leave' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Request Leave</a>
+</div>
+
+<div class="row g-3 mb-3">
+    {% for balance in balances %}
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">{{ balance.leave_type.name }}</div>
+                <div class="fs-3 fw-semibold">{{ balance.remaining_days }}</div>
+                <div class="text-muted small">of {{ balance.allocated_days }} days remaining</div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><p class="text-muted small">No leave balances set up yet. Contact your Admin.</p></div>
+    {% endfor %}
+</div>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            {% for req in requests %}
+                <tr>
+                    <td>{{ req.leave_type.name }}</td>
+                    <td>{{ req.start_date|date:"M d" }} – {{ req.end_date|date:"M d, Y" }}</td>
+                    <td>{{ req.day_count }}</td>
+                    <td>
+                        <span class="badge
+                            {% if req.status == 'APPROVED' %}bg-success-subtle text-success
+                            {% elif req.status == 'REJECTED' %}bg-danger-subtle text-danger
+                            {% elif req.status == 'CANCELLED' %}bg-light text-dark
+                            {% else %}bg-warning-subtle text-warning{% endif %}">
+                            {{ req.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if req.status == "PENDING" %}
+                            <a href="{% url 'cancel_leave_request' req.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this request?');">Cancel</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No leave requests yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

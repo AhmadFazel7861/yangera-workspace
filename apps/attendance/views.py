@@ -87,15 +87,24 @@ def my_attendance(request):
 @login_required
 @role_required(*MANAGEMENT_ROLES)
 def team_attendance_today(request):
-    """Snapshot of who's clocked in, late, or absent today — for Managers/Admins."""
+    """Snapshot of who's clocked in, late, on leave, or absent today."""
+    from apps.leave.models import LeaveRequest
+
     today = timezone.localdate()
     employees = CustomUser.objects.filter(is_active_employee=True)
     records_today = {r.employee_id: r for r in AttendanceRecord.objects.filter(date=today)}
 
+    approved_leave_today = LeaveRequest.objects.filter(
+        status=LeaveRequest.Status.APPROVED,
+        start_date__lte=today,
+        end_date__gte=today,
+    ).values_list("employee_id", flat=True)
+
     rows = []
     for employee in employees:
         record = records_today.get(employee.id)
-        rows.append({"employee": employee, "record": record})
+        on_leave = employee.id in approved_leave_today
+        rows.append({"employee": employee, "record": record, "on_leave": on_leave})
 
     return render(request, "attendance/team_attendance.html", {"rows": rows, "today": today})
 
