@@ -507,3 +507,30 @@ body {
     font-size: 0.8rem;
     color: #6c757d;
 }
+
+/* ---- Tasks (Phase 14) ---- */
+
+.task-comment {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f1f2f9;
+}
+
+.task-comment-header {
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+}
+
+.task-comment-body {
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+[data-theme="dark"] .task-comment {
+    border-color: var(--yw-border);
+}
+
+[data-theme="dark"] .task-comment-body {
+    color: var(--yw-text);
+}

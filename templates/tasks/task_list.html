@@ -1,0 +1,65 @@
+{% extends "app_base.html" %}
+{% block title %}Tasks - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Tasks</h4>
+    <a href="{% url 'task_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>New Task</a>
+</div>
+
+<div class="card p-3 mb-3">
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="?view=mine" class="btn btn-sm {% if view_filter == 'mine' %}btn-primary{% else %}btn-outline-secondary{% endif %}">My Tasks</a>
+        {% if can_see_all %}
+            <a href="?view=all" class="btn btn-sm {% if view_filter == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Tasks</a>
+        {% endif %}
+        <span class="vr"></span>
+        <a href="?view={{ view_filter }}&status=" class="btn btn-sm {% if not status_filter %}btn-secondary{% else %}btn-outline-secondary{% endif %}">All</a>
+        {% for value, label in status_choices %}
+            <a href="?view={{ view_filter }}&status={{ value }}" class="btn btn-sm {% if status_filter == value %}btn-secondary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <thead>
+            <tr>
+                <th>Task</th>
+                {% if view_filter == "all" %}<th>Assigned To</th>{% endif %}
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+                <tr class="{% if task.is_overdue %}table-danger{% endif %}">
+                    <td><a href="{% url 'task_detail' task.id %}" class="text-decoration-none fw-semibold">{{ task.title }}</a></td>
+                    {% if view_filter == "all" %}<td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"Unassigned" }}</td>{% endif %}
+                    <td>
+                        <span class="badge
+                            {% if task.priority == 'URGENT' %}bg-danger
+                            {% elif task.priority == 'HIGH' %}bg-warning text-dark
+                            {% elif task.priority == 'MEDIUM' %}bg-info text-dark
+                            {% else %}bg-light text-dark{% endif %}">
+                            {{ task.get_priority_display }}
+                        </span>
+                    </td>
+                    <td><span class="badge bg-light text-dark">{{ task.get_status_display }}</span></td>
+                    <td>
+                        {% if task.due_date %}
+                            {{ task.due_date|date:"M d, Y" }}
+                            {% if task.is_overdue %}<span class="text-danger small">(overdue)</span>{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="text-end"><a href="{% url 'task_detail' task.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No tasks found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

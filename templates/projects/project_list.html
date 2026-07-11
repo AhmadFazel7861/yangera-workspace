@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% block title %}Projects - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Projects</h4>
+    <a href="{% url 'project_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>New Project</a>
+</div>
+
+<div class="row g-3">
+    {% for project in projects %}
+        <div class="col-md-4">
+            <a href="{% url 'project_detail' project.id %}" class="text-decoration-none">
+                <div class="card p-3 h-100">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h6 class="mb-0">{{ project.name }}</h6>
+                        <span class="badge bg-light text-dark">{{ project.get_status_display }}</span>
+                    </div>
+                    <p class="text-muted small mb-3">{{ project.description|truncatechars:80 }}</p>
+                    <div class="progress mb-2" style="height: 6px;">
+                        <div class="progress-bar" style="width: {{ project.progress_percent }}%;"></div>
+                    </div>
+                    <div class="text-muted small">{{ project.completed_task_count }}/{{ project.task_count }} tasks complete</div>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center text-muted py-5">No projects yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     "apps.directory",
     "apps.chat",
     "apps.files",
+    "apps.tasks",
+    "apps.projects",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 

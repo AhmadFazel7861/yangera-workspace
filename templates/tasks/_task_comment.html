@@ -1,0 +1,10 @@
+<div class="task-comment">
+    <img src="{{ comment.author.profile.avatar_url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+    <div>
+        <div class="task-comment-header">
+            <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+            <span class="text-muted small">{{ comment.created_at|timesince }} ago</span>
+        </div>
+        <div class="task-comment-body">{{ comment.body|linebreaksbr }}</div>
+    </div>
+</div>

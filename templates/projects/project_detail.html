@@ -1,0 +1,54 @@
+{% extends "app_base.html" %}
+{% block title %}{{ project.name }} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<a href="{% url 'project_list' %}" class="text-decoration-none small text-muted mb-3 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to Projects</a>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h4 class="mb-1">{{ project.name }}</h4>
+        <span class="badge bg-light text-dark">{{ project.get_status_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'task_create' %}?project={{ project.id }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Task</a>
+        <a href="{% url 'project_update' project.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+    </div>
+</div>
+
+<p class="text-muted mb-4">{{ project.description|default:"No description."|linebreaksbr }}</p>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <div class="card p-0">
+            <table class="table mb-0 align-middle">
+                <thead><tr><th>Task</th><th>Assigned To</th><th>Status</th><th>Due</th></tr></thead>
+                <tbody>
+                    {% for task in tasks %}
+                        <tr>
+                            <td><a href="{% url 'task_detail' task.id %}" class="text-decoration-none">{{ task.title }}</a></td>
+                            <td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"—" }}</td>
+                            <td><span class="badge bg-light text-dark">{{ task.get_status_display }}</span></td>
+                            <td>{{ task.due_date|date:"M d"|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No tasks in this project yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Team</h6>
+            {% for member in project.members.all %}
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img src="{{ member.profile.avatar_url }}" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
+                    <span class="small">{{ member.get_full_name|default:member.username }}</span>
+                </div>
+            {% empty %}
+                <p class="text-muted small">No members added.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

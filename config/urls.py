@@ -11,6 +11,8 @@ urlpatterns = [
     path("directory/", include("apps.directory.urls")),
     path("chat/", include("apps.chat.urls")),
     path("files/", include("apps.files.urls")),
+    path("tasks/", include("apps.tasks.urls")),
+    path("projects/", include("apps.projects.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 

@@ -32,8 +32,16 @@
                     <i class="fa-solid fa-comments"></i> Chat
                 </a>
             </li>
-            <li class="disabled" title="Coming soon"><i class="fa-solid fa-list-check"></i> Tasks</li>
-            <li class="disabled" title="Coming soon"><i class="fa-solid fa-diagram-project"></i> Projects</li>
+            <li>
+                <a href="{% url 'task_list' %}" class="{% if '/tasks/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-list-check"></i> Tasks
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'project_list' %}" class="{% if '/projects/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-diagram-project"></i> Projects
+                </a>
+            </li>
             <li>
                 <a href="{% url 'file_manager_root' %}" class="{% if '/files/' in request.path %}active{% endif %}">
                     <i class="fa-solid fa-folder-open"></i> Files

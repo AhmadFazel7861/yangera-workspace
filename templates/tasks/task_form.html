@@ -1,0 +1,50 @@
+{% extends "app_base.html" %}
+{% block title %}{% if mode == "create" %}New Task{% else %}Edit Task{% endif %} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="card p-4" style="max-width: 650px;">
+    <h4 class="mb-4">{% if mode == "create" %}New Task{% else %}Edit Task{% endif %}</h4>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            {{ form.title }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Project</label>
+            {{ form.project }}
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Assign To</label>
+                {{ form.assigned_to }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Due Date</label>
+                {{ form.due_date }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Priority</label>
+                {{ form.priority }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Status</label>
+                {{ form.status }}
+            </div>
+        </div>
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if mode == "create" %}Create Task{% else %}Save Changes{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -9,19 +9,23 @@
 
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <div class="card p-3">
-            <div class="text-muted small">My Tasks</div>
-            <div class="fs-3 fw-semibold">—</div>
-            <div class="text-muted small">Coming in Phase 15</div>
-        </div>
+        <a href="{% url 'task_list' %}" class="text-decoration-none">
+            <div class="card p-3">
+                <div class="text-muted small">My Tasks</div>
+                <div class="fs-3 fw-semibold">{{ my_tasks_count }}</div>
+                <div class="text-muted small">Open tasks</div>
+            </div>
+        </a>
     </div>
     <div class="col-md-3">
+    <a href="{% url 'project_list' %}" class="text-decoration-none">
         <div class="card p-3">
             <div class="text-muted small">Active Projects</div>
-            <div class="fs-3 fw-semibold">—</div>
-            <div class="text-muted small">Coming in Phase 16</div>
+            <div class="fs-3 fw-semibold">{{ active_projects_count }}</div>
+            <div class="text-muted small">In progress</div>
         </div>
-    </div>
+    </a>
+</div>
     <div class="col-md-3">
         <div class="card p-3">
             <div class="text-muted small">Unread Messages</div>
