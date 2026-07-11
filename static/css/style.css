@@ -650,3 +650,50 @@ body {
 canvas {
     max-height: 260px;
 }
+/* ---- Attendance (Phase 18) ---- */
+
+.attendance-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+}
+
+.attendance-day {
+    min-height: 70px;
+    border: 1px solid #e9ecef;
+    border-radius: 0.4rem;
+    padding: 0.4rem;
+}
+
+.attendance-day-empty {
+    border: none;
+}
+
+.attendance-day-number {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.attendance-day-status {
+    font-size: 0.68rem;
+    margin-top: 0.3rem;
+    padding: 2px 4px;
+    border-radius: 0.3rem;
+    background-color: #e7f5ec;
+    color: #198754;
+}
+
+.attendance-day-status.late {
+    background-color: #fff3cd;
+    color: #997404;
+}
+
+.attendance-day-status.in-progress {
+    background-color: #e7f1ff;
+    color: #0d6efd;
+}
+
+[data-theme="dark"] .attendance-day {
+    border-color: var(--yw-border);
+}

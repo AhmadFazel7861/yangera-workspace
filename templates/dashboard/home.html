@@ -7,6 +7,52 @@
     <p class="text-muted">Here's what's happening in your workspace today.</p>
 </div>
 
+<div class="card p-3 mb-4 d-flex flex-row justify-content-between align-items-center">
+    <div>
+        <div class="text-muted small">Today's Attendance</div>
+
+        {% if today_attendance and today_attendance.clock_in %}
+            <div class="fw-semibold">
+                Clocked in at {{ today_attendance.clock_in|time:"H:i" }}
+
+                {% if today_attendance.is_late %}
+                    <span class="badge bg-warning text-dark ms-1">Late</span>
+                {% endif %}
+
+                {% if today_attendance.clock_out %}
+                    — Clocked out at {{ today_attendance.clock_out|time:"H:i" }}
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="fw-semibold text-muted">
+                You haven't clocked in today
+            </div>
+        {% endif %}
+    </div>
+
+    <div>
+        {% if not today_attendance or not today_attendance.clock_in %}
+            <form method="post" action="{% url 'clock_in' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i>Clock In
+                </button>
+            </form>
+
+        {% elif not today_attendance.clock_out %}
+            <form method="post" action="{% url 'clock_out' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Clock Out
+                </button>
+            </form>
+
+        {% else %}
+            <span class="badge bg-success-subtle text-success">Day Complete</span>
+        {% endif %}
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <a href="{% url 'task_list' %}" class="text-decoration-none">
@@ -27,11 +73,13 @@
     </a>
 </div>
     <div class="col-md-3">
-        <div class="card p-3">
-            <div class="text-muted small">Unread Messages</div>
-            <div class="fs-3 fw-semibold">—</div>
-            <div class="text-muted small">Coming in Phase 12</div>
-        </div>
+        <a href="{% url 'chat_inbox' %}" class="text-decoration-none">
+            <div class="card p-3">
+                <div class="text-muted small">Unread Messages</div>
+                <div class="fs-3 fw-semibold">{{ unread_messages_count }}</div>
+                <div class="text-muted small">Across chats</div>
+            </div>
+        </a>
     </div>
     <div class="col-md-3">
         <div class="card p-3">

@@ -52,6 +52,11 @@
                     <i class="fa-solid fa-folder-open"></i> Files
                 </a>
             </li>
+            <li>
+                <a href="{% url 'my_attendance' %}" class="{% if '/attendance/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-clock"></i> Attendance
+                </a>
+            </li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-calendar-days"></i> Calendar</li>
 
             {% if user.is_admin or user.is_super_admin %}
@@ -59,6 +64,11 @@
                 <li>
                     <a href="{% url 'employee_list' %}" class="{% if 'directory' in request.path %}active{% endif %}">
                         <i class="fa-solid fa-users"></i> Employee Directory
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'team_attendance_today' %}" class="{% if 'attendance/team' in request.path %}active{% endif %}">
+                        <i class="fa-solid fa-users-viewfinder"></i> Team Attendance
                     </a>
                 </li>
                 <li class="disabled" title="Coming soon"><i class="fa-solid fa-user-shield"></i> Admin Panel</li>

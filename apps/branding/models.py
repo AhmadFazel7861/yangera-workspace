@@ -17,6 +17,10 @@ class CompanySettings(models.Model):
         default="#4f46e5",
         help_text="Hex color code, e.g. #4f46e5",
     )
+    work_start_time = models.TimeField(
+    default="09:00",
+    help_text="Employees clocking in after this time are flagged as late.",
+    )
 
     def save(self, *args, **kwargs):
         # Enforce singleton: always force pk=1, so there's never more than one row.

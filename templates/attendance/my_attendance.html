@@ -1,0 +1,59 @@
+{% extends "app_base.html" %}
+{% load attendance_extras %}
+{% block title %}My Attendance - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">My Attendance</h4>
+    <div class="d-flex gap-2">
+        {% if month == 1 %}
+            <a href="?year={{ year|add:'-1' }}&month=12" class="btn btn-outline-secondary btn-sm">&laquo; Prev</a>
+        {% else %}
+            <a href="?year={{ year }}&month={{ month|add:'-1' }}" class="btn btn-outline-secondary btn-sm">&laquo; Prev</a>
+        {% endif %}
+        <span class="fw-semibold">{{ month_name }} {{ year }}</span>
+        {% if month == 12 %}
+            <a href="?year={{ year|add:'1' }}&month=1" class="btn btn-outline-secondary btn-sm">Next &raquo;</a>
+        {% else %}
+            <a href="?year={{ year }}&month={{ month|add:'1' }}" class="btn btn-outline-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted small">Total Hours This Month</div>
+            <div class="fs-3 fw-semibold">{{ total_hours }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted small">Late Days</div>
+            <div class="fs-3 fw-semibold {% if late_count %}text-warning{% endif %}">{{ late_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="attendance-calendar">
+        {% for day_num in month_days %}
+            {% if day_num == 0 %}
+                <div class="attendance-day attendance-day-empty"></div>
+            {% else %}
+                {% with record=records_by_day|get_item:day_num %}
+                    <div class="attendance-day">
+                        <div class="attendance-day-number">{{ day_num }}</div>
+                        {% if record %}
+                            <div class="attendance-day-status {% if record.is_late %}late{% elif record.clock_out %}complete{% else %}in-progress{% endif %}">
+                                {% if record.clock_in %}{{ record.clock_in|time:"H:i" }}{% endif %}
+                                {% if record.clock_out %} - {{ record.clock_out|time:"H:i" }}{% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endwith %}
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

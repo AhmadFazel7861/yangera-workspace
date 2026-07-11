@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Team Attendance - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<h4 class="mb-3">Team Attendance — {{ today|date:"F d, Y" }}</h4>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>
+                        <img src="{{ row.employee.profile.avatar_url }}" class="rounded-circle me-2" style="width: 28px; height: 28px; object-fit: cover;">
+                        {{ row.employee.get_full_name|default:row.employee.username }}
+                    </td>
+                    <td>{% if row.record.clock_in %}{{ row.record.clock_in|time:"H:i" }}{% else %}—{% endif %}</td>
+                    <td>{% if row.record.clock_out %}{{ row.record.clock_out|time:"H:i" }}{% else %}—{% endif %}</td>
+                    <td>
+                        {% if not row.record %}
+                            <span class="badge bg-light text-dark">Absent</span>
+                        {% elif row.record.is_late %}
+                            <span class="badge bg-warning text-dark">Late</span>
+                        {% elif row.record.clock_out %}
+                            <span class="badge bg-success-subtle text-success">Complete</span>
+                        {% else %}
+                            <span class="badge bg-info-subtle text-info">Working</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
