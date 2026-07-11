@@ -8,4 +8,5 @@ urlpatterns = [
     path("<int:project_id>/", views.project_detail, name="project_detail"),
     path("<int:project_id>/edit/", views.project_update, name="project_update"),
     path("<int:project_id>/kanban/", views.project_kanban, name="project_kanban"),
+    path("<int:project_id>/progress/", views.project_progress, name="project_progress"),
 ]

@@ -118,3 +118,44 @@ def project_kanban(request, project_id):
         })
 
     return render(request, "projects/project_kanban.html", {"project": project, "columns": columns})
+
+from django.db.models import Count
+
+from apps.tasks.models import Task
+
+
+@login_required
+def project_progress(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+
+    if not project.is_member(request.user) and not (request.user.is_admin or request.user.is_super_admin):
+        messages.error(request, "You don't have access to this project.")
+        return redirect("project_list")
+
+    tasks = project.tasks.all()
+
+    status_breakdown = list(
+        tasks.values("status").annotate(count=Count("id")).order_by("status")
+    )
+    priority_breakdown = list(
+        tasks.values("priority").annotate(count=Count("id")).order_by("priority")
+    )
+
+    # Per-member open task counts within this project — spot who's carrying the load.
+    member_workload = []
+    for member in project.members.all():
+        open_count = tasks.filter(assigned_to=member).exclude(status=Task.Status.DONE).count()
+        member_workload.append({"member": member, "open_tasks": open_count})
+    member_workload.sort(key=lambda x: x["open_tasks"], reverse=True)
+
+    overdue_count = sum(1 for t in tasks if t.is_overdue())
+
+    return render(request, "projects/project_progress.html", {
+        "project": project,
+        "status_breakdown": status_breakdown,
+        "priority_breakdown": priority_breakdown,
+        "member_workload": member_workload,
+        "overdue_count": overdue_count,
+        "status_labels": dict(Task.Status.choices),
+        "priority_labels": dict(Task.Priority.choices),
+    })    

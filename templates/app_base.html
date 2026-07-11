@@ -33,8 +33,13 @@
                 </a>
             </li>
             <li>
-                <a href="{% url 'task_list' %}" class="{% if '/tasks/' in request.path %}active{% endif %}">
+                <a href="{% url 'task_list' %}" class="{% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
                     <i class="fa-solid fa-list-check"></i> Tasks
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'my_workload' %}" class="{% if 'workload' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-chart-pie"></i> Workload
                 </a>
             </li>
             <li>

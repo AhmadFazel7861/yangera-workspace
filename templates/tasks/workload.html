@@ -1,0 +1,91 @@
+{% extends "app_base.html" %}
+{% block title %}Workload - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">{% if mode == "personal" %}My Workload{% else %}Team Workload{% endif %}</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'my_workload' %}" class="btn btn-sm {% if mode == 'personal' %}btn-primary{% else %}btn-outline-secondary{% endif %}">My Workload</a>
+        {% if request.user.is_admin or request.user.is_super_admin or request.user.is_manager %}
+            <a href="{% url 'team_workload' %}" class="btn btn-sm {% if mode == 'team' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Team Workload</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if mode == "personal" %}
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="text-muted small">Open Tasks</div>
+                <div class="fs-3 fw-semibold">{{ total_open }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <div class="text-muted small">Overdue</div>
+                <div class="fs-3 fw-semibold text-danger">{{ overdue_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="card p-3">
+        <h6 class="mb-3">My Tasks by Status</h6>
+        <canvas id="myStatusChart" height="200"></canvas>
+    </div>
+
+    {{ status_breakdown|json_script:"status-data" }}
+    {{ status_labels|json_script:"status-labels" }}
+{% else %}
+    <div class="card p-0">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Employee</th><th>Open Tasks</th><th>Overdue</th></tr></thead>
+            <tbody>
+                {% for entry in workload %}
+                    <tr>
+                        <td>
+                            <img src="{{ entry.employee.profile.avatar_url }}" class="rounded-circle me-2" style="width: 26px; height: 26px; object-fit: cover;">
+                            {{ entry.employee.get_full_name|default:entry.employee.username }}
+                        </td>
+                        <td>
+                            <span class="badge {% if entry.open_count > 5 %}bg-danger{% elif entry.open_count > 2 %}bg-warning text-dark{% else %}bg-light text-dark{% endif %}">
+                                {{ entry.open_count }}
+                            </span>
+                        </td>
+                        <td>{% if entry.overdue_count %}<span class="text-danger">{{ entry.overdue_count }}</span>{% else %}—{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-center text-muted py-4">No active employees.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+    {% if mode == "personal" %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    {% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if mode == "personal" %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const statusData = JSON.parse(document.getElementById("status-data").textContent);
+    const statusLabels = JSON.parse(document.getElementById("status-labels").textContent);
+
+    new Chart(document.getElementById("myStatusChart"), {
+        type: "doughnut",
+        data: {
+            labels: statusData.map(item => statusLabels[item.status]),
+            datasets: [{
+                data: statusData.map(item => item.count),
+                backgroundColor: ["#adb5bd", "#4f46e5", "#f59e0b", "#22c55e"],
+            }],
+        },
+        options: { plugins: { legend: { position: "bottom" } } },
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

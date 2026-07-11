@@ -194,3 +194,44 @@ def task_update_status_ajax(request, task_id):
         "new_status": task.status,
         "is_overdue": task.is_overdue(),
     })    
+
+from django.db.models import Count
+
+from apps.accounts.constants import MANAGEMENT_ROLES
+from apps.accounts.decorators import role_required
+from apps.accounts.models import CustomUser
+
+
+@login_required
+def my_workload(request):
+    """Personal breakdown of the logged-in user's tasks by status."""
+    tasks = Task.objects.filter(assigned_to=request.user)
+    status_breakdown = list(tasks.values("status").annotate(count=Count("id")).order_by("status"))
+    overdue_count = sum(1 for t in tasks if t.is_overdue())
+
+    return render(request, "tasks/workload.html", {
+        "mode": "personal",
+        "status_breakdown": status_breakdown,
+        "status_labels": dict(Task.Status.choices),
+        "total_open": tasks.exclude(status=Task.Status.DONE).count(),
+        "overdue_count": overdue_count,
+    })
+
+
+@login_required
+@role_required(*MANAGEMENT_ROLES)
+def team_workload(request):
+    """Company-wide view: how many open tasks does each employee currently have."""
+    employees = CustomUser.objects.filter(is_active_employee=True)
+    workload = []
+    for employee in employees:
+        open_tasks = Task.objects.filter(assigned_to=employee).exclude(status=Task.Status.DONE)
+        overdue = sum(1 for t in open_tasks if t.is_overdue())
+        workload.append({
+            "employee": employee,
+            "open_count": open_tasks.count(),
+            "overdue_count": overdue,
+        })
+    workload.sort(key=lambda x: x["open_count"], reverse=True)
+
+    return render(request, "tasks/workload.html", {"mode": "team", "workload": workload})

@@ -646,3 +646,7 @@ body {
 [data-theme="dark"] .kanban-column-dragover {
     background-color: #262a35;
 }
+/* ---- Progress Tracking (Phase 17) ---- */
+canvas {
+    max-height: 260px;
+}
