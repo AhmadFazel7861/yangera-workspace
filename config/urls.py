@@ -9,6 +9,7 @@ urlpatterns = [
     path("branding/", include("apps.branding.urls")),
     path("notifications/", include("apps.notifications.urls")),
     path("directory/", include("apps.directory.urls")),
+    path("chat/", include("apps.chat.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 

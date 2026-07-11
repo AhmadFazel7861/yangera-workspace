@@ -1,0 +1,20 @@
+{% load static chat_extras %}
+<div class="chat-conversation-list">
+    {% for conversation in conversations %}
+        {% with other=conversation|other_participant:request.user %}
+        <a href="{% url 'chat_conversation' conversation.id %}" class="chat-conv-item">
+            <img src="{{ other.profile.avatar_url|default:'/static/images/default-avatar.png' }}" class="chat-conv-avatar">
+            <div class="chat-conv-info">
+                <div class="chat-conv-name">{{ other.get_full_name|default:other.username }}</div>
+                <div class="chat-conv-preview">
+                    {% with last=conversation.last_message %}
+                        {% if last %}{{ last.body|truncatechars:40 }}{% else %}No messages yet{% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </a>
+        {% endwith %}
+    {% empty %}
+        <div class="text-center text-muted small py-4">No conversations yet.</div>
+    {% endfor %}
+</div>

@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.branding",
     "apps.notifications",
     "apps.directory",
+    "apps.chat",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 

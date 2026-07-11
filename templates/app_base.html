@@ -27,7 +27,11 @@
             </li>
 
             <li class="sidebar-section-label">Workspace</li>
-            <li class="disabled" title="Coming soon"><i class="fa-solid fa-comments"></i> Chat</li>
+            <li>
+                <a href="{% url 'chat_inbox' %}" class="{% if '/chat/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-comments"></i> Chat
+                </a>
+            </li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-list-check"></i> Tasks</li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-diagram-project"></i> Projects</li>
             <li class="disabled" title="Coming soon"><i class="fa-solid fa-folder-open"></i> Files</li>

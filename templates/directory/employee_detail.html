@@ -19,6 +19,9 @@
             </div>
         </div>
         <div class="d-flex gap-2">
+            <a href="{% url 'chat_start' employee.id %}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-comment me-1"></i>Message</a>
+            <a href="{% url 'employee_update' employee.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+        <div class="d-flex gap-2">
             <a href="{% url 'employee_update' employee.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
             <form method="post" action="{% url 'employee_toggle_active' employee.id %}">
                 {% csrf_token %}
