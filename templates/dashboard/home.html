@@ -53,6 +53,18 @@
     </div>
 </div>
 
+{% if show_report_reminder %}
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <span>
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            You haven't submitted today's daily report yet.
+        </span>
+        <a href="{% url 'submit_report' %}" class="btn btn-sm btn-warning">
+            Submit Now
+        </a>
+    </div>
+{% endif %}
+
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <a href="{% url 'task_list' %}" class="text-decoration-none">

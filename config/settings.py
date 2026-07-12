@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.attendance",
     "apps.leave",
     "apps.calendarapp",
+    "apps.reports",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 

@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}Daily Report - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="card p-4" style="max-width: 600px;">
+    <h4 class="mb-1">{% if existing_report %}Update Today's Report{% else %}Submit Today's Report{% endif %}</h4>
+    <p class="text-muted small mb-4">{{ existing_report.date|default:"Today"|date:"F d, Y" }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">What did you work on today?</label>
+            {{ form.summary }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Blockers</label>
+            {{ form.blockers }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Tasks Worked On</label>
+            {{ form.tasks_worked_on }}
+        </div>
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'my_reports' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">{% if existing_report %}Update Report{% else %}Submit Report{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

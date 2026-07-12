@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block title %}My Reports - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">My Daily Reports</h4>
+    <a href="{% url 'submit_report' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Today's Report</a>
+</div>
+
+{% for report in reports %}
+    <div class="card p-3 mb-2">
+        <div class="d-flex justify-content-between mb-2">
+            <strong>{{ report.date|date:"F d, Y" }}</strong>
+        </div>
+        <p class="mb-2 small">{{ report.summary|linebreaksbr }}</p>
+        {% if report.blockers %}
+            <p class="text-danger small mb-2"><strong>Blockers:</strong> {{ report.blockers }}</p>
+        {% endif %}
+        {% if report.tasks_worked_on.all %}
+            <div class="d-flex flex-wrap gap-1">
+                {% for task in report.tasks_worked_on.all %}
+                    <a href="{% url 'task_detail' task.id %}" class="badge bg-light text-dark text-decoration-none">{{ task.title }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% empty %}
+    <p class="text-muted text-center py-4">No reports submitted yet.</p>
+{% endfor %}
+{% endblock %}

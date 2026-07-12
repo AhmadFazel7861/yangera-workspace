@@ -69,6 +69,11 @@
                     <i class="fa-solid fa-calendar-days"></i> Calendar
                 </a>
             </li>
+            <li>
+                <a href="{% url 'my_reports' %}" class="{% if '/reports/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-file-lines"></i> Daily Reports
+                </a>
+            </li>
 
             {% if user.is_admin or user.is_super_admin %}
                 <li class="sidebar-section-label">Management</li>
@@ -77,7 +82,11 @@
         <i class="fa-solid fa-users"></i> Employee Directory
     </a>
 </li>
-
+<li>
+                    <a href="{% url 'team_digest' %}" class="{% if 'team-digest' in request.path %}active{% endif %}">
+                        <i class="fa-solid fa-list-ul"></i> Team Digest
+                    </a>
+                </li>
 <li>
     <a href="{% url 'approval_queue' %}" class="{% if 'leave/approvals' in request.path %}active{% endif %}">
         <i class="fa-solid fa-clipboard-check"></i> Leave Approvals

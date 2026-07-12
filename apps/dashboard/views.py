@@ -6,6 +6,7 @@ from apps.attendance.models import AttendanceRecord
 from apps.chat.models import Conversation, GroupChatMembership
 from apps.leave.models import LeaveBalance
 from apps.projects.models import Project
+from apps.reports.models import DailyReport
 from apps.tasks.models import Task
 
 
@@ -31,6 +32,10 @@ def dashboard_home(request):
         b.remaining_days for b in LeaveBalance.objects.filter(employee=request.user, year=timezone.now().year)
     )
 
+    now = timezone.localtime()
+    report_submitted_today = DailyReport.objects.filter(employee=request.user, date=today).exists()
+    show_report_reminder = not report_submitted_today and now.hour >= 16  # after 4 PM local time
+
     context = {
         "show_management_widgets": request.user.is_admin or request.user.is_super_admin or request.user.is_manager,
         "my_tasks_count": my_tasks_count,
@@ -38,5 +43,6 @@ def dashboard_home(request):
         "today_attendance": today_attendance,
         "unread_messages_count": unread_messages_count,
         "total_leave_remaining": total_leave_remaining,
+        "show_report_reminder": show_report_reminder,
     }
     return render(request, "dashboard/home.html", context)
