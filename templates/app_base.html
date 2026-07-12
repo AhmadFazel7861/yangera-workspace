@@ -64,7 +64,11 @@
     </a>
 </li>
 
-<li class="disabled" title="Coming soon"><i class="fa-solid fa-calendar-days"></i> Calendar</li>
+<li>
+                <a href="{% url 'calendar_view' %}" class="{% if '/calendar/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-calendar-days"></i> Calendar
+                </a>
+            </li>
 
             {% if user.is_admin or user.is_super_admin %}
                 <li class="sidebar-section-label">Management</li>

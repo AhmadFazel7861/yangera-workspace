@@ -1,0 +1,59 @@
+{% extends "app_base.html" %}
+{% load attendance_extras %}
+{% block title %}Calendar - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex gap-2 align-items-center">
+        {% if month == 1 %}
+            <a href="?year={{ year|add:'-1' }}&month=12" class="btn btn-outline-secondary btn-sm">&laquo;</a>
+        {% else %}
+            <a href="?year={{ year }}&month={{ month|add:'-1' }}" class="btn btn-outline-secondary btn-sm">&laquo;</a>
+        {% endif %}
+        <h5 class="mb-0">{{ month_name }} {{ year }}</h5>
+        {% if month == 12 %}
+            <a href="?year={{ year|add:'1' }}&month=1" class="btn btn-outline-secondary btn-sm">&raquo;</a>
+        {% else %}
+            <a href="?year={{ year }}&month={{ month|add:'1' }}" class="btn btn-outline-secondary btn-sm">&raquo;</a>
+        {% endif %}
+    </div>
+    {% if user.is_admin or user.is_super_admin %}
+        <a href="{% url 'company_event_create' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Event</a>
+    {% endif %}
+</div>
+
+<div class="card p-3 mb-3">
+    <div class="d-flex gap-3 small">
+        <span><span class="calendar-dot task"></span> Task Due</span>
+        <span><span class="calendar-dot leave"></span> Leave</span>
+        <span><span class="calendar-dot project"></span> Project</span>
+        <span><span class="calendar-dot event"></span> Company Event</span>
+    </div>
+</div>
+
+<div class="card p-3">
+    <div class="calendar-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div class="calendar-grid">
+        {% for day_num in month_days %}
+            {% if day_num == 0 %}
+                <div class="calendar-cell calendar-cell-empty"></div>
+            {% else %}
+                <div class="calendar-cell {% if day_num == today.day and month == today.month and year == today.year %}calendar-cell-today{% endif %}">
+                    <div class="calendar-cell-number">{{ day_num }}</div>
+                    {% with day_events=events_by_day|get_item:day_num %}
+                        {% for evt in day_events %}
+                            {% if evt.url %}
+                                <a href="{{ evt.url }}" class="calendar-event calendar-event-{{ evt.type }}">{{ evt.label|truncatechars:22 }}</a>
+                            {% else %}
+                                <div class="calendar-event calendar-event-{{ evt.type }}">{{ evt.label|truncatechars:22 }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
