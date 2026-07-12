@@ -1,0 +1,33 @@
+{% extends "app_base.html" %}
+{% block title %}New Review Cycle - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="card p-4" style="max-width: 500px;">
+    <h4 class="mb-4">New Review Cycle</h4>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            {{ form.name }}
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Start Date</label>
+                {{ form.start_date }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">End Date</label>
+                {{ form.end_date }}
+            </div>
+        </div>
+        <div class="form-check mb-3">
+            {{ form.is_active }}
+            <label class="form-check-label">Active</label>
+        </div>
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'cycle_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create Cycle</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}Performance Review - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="card p-4" style="max-width: 650px;">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h4 class="mb-1">{{ review.employee.get_full_name|default:review.employee.username }}</h4>
+            <p class="text-muted small mb-0">{{ review.cycle.name }} — Reviewed by {{ review.reviewer.get_full_name|default:review.reviewer.username }}</p>
+        </div>
+        <div class="text-end">
+            <div class="fs-4 fw-bold">{{ review.average_rating }}/5</div>
+            <div class="text-muted small">Average Rating</div>
+        </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-6"><span class="small text-muted">Quality of Work:</span> <strong>{{ review.quality_of_work }}/5</strong></div>
+        <div class="col-6"><span class="small text-muted">Communication:</span> <strong>{{ review.communication }}/5</strong></div>
+        <div class="col-6"><span class="small text-muted">Reliability:</span> <strong>{{ review.reliability }}/5</strong></div>
+        <div class="col-6"><span class="small text-muted">Teamwork:</span> <strong>{{ review.teamwork }}/5</strong></div>
+    </div>
+
+    {% if review.strengths %}<p class="small mb-2"><strong>Strengths:</strong><br>{{ review.strengths|linebreaksbr }}</p>{% endif %}
+    {% if review.areas_for_improvement %}<p class="small mb-2"><strong>Areas for Improvement:</strong><br>{{ review.areas_for_improvement|linebreaksbr }}</p>{% endif %}
+    {% if review.manager_comments %}<p class="small mb-3"><strong>Comments:</strong><br>{{ review.manager_comments|linebreaksbr }}</p>{% endif %}
+
+    {% if is_owner %}
+        <hr>
+        {% if review.acknowledged_by_employee %}
+            <p class="text-success small mb-0"><i class="fa-solid fa-check-circle me-1"></i>Acknowledged on {{ review.acknowledged_at|date:"M d, Y" }}</p>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">I have read this review</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

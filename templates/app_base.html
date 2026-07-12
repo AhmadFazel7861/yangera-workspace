@@ -7,21 +7,24 @@
     <nav class="app-sidebar">
         <div class="sidebar-brand">
             {% if company_settings.logo_url %}
-                <img src="{{ company_settings.logo_url }}" alt="{{ company_settings.company_name }}" style="height: 28px; width: auto;">
+            <img src="{{ company_settings.logo_url }}" alt="{{ company_settings.company_name }}"
+                style="height: 28px; width: auto;">
             {% else %}
-                <i class="fa-solid fa-diagram-project"></i>
+            <i class="fa-solid fa-diagram-project"></i>
             {% endif %}
             <span>{{ company_settings.company_name }}</span>
         </div>
 
         <ul class="sidebar-nav">
             <li>
-                <a href="{% url 'dashboard_home' %}" class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                <a href="{% url 'dashboard_home' %}"
+                    class="{% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
                     <i class="fa-solid fa-gauge"></i> Dashboard
                 </a>
             </li>
             <li>
-                <a href="{% url 'profile_view' %}" class="{% if request.resolver_match.url_name == 'profile_view' or request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
+                <a href="{% url 'profile_view' %}"
+                    class="{% if request.resolver_match.url_name == 'profile_view' or request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
                     <i class="fa-solid fa-user"></i> My Profile
                 </a>
             </li>
@@ -33,7 +36,8 @@
                 </a>
             </li>
             <li>
-                <a href="{% url 'task_list' %}" class="{% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
+                <a href="{% url 'task_list' %}"
+                    class="{% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
                     <i class="fa-solid fa-list-check"></i> Tasks
                 </a>
             </li>
@@ -53,18 +57,18 @@
                 </a>
             </li>
             <li>
-    <a href="{% url 'my_attendance' %}" class="{% if '/attendance/' in request.path %}active{% endif %}">
-        <i class="fa-solid fa-clock"></i> Attendance
-    </a>
-</li>
+                <a href="{% url 'my_attendance' %}" class="{% if '/attendance/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-clock"></i> Attendance
+                </a>
+            </li>
 
-<li>
-    <a href="{% url 'my_leave' %}" class="{% if '/leave/' in request.path %}active{% endif %}">
-        <i class="fa-solid fa-plane-departure"></i> Leave
-    </a>
-</li>
+            <li>
+                <a href="{% url 'my_leave' %}" class="{% if '/leave/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-plane-departure"></i> Leave
+                </a>
+            </li>
 
-<li>
+            <li>
                 <a href="{% url 'calendar_view' %}" class="{% if '/calendar/' in request.path %}active{% endif %}">
                     <i class="fa-solid fa-calendar-days"></i> Calendar
                 </a>
@@ -74,31 +78,43 @@
                     <i class="fa-solid fa-file-lines"></i> Daily Reports
                 </a>
             </li>
+            <li>
+                <a href="{% url 'my_reviews' %}" class="{% if 'performance' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-star"></i> Performance
+                </a>
+            </li>
 
             {% if user.is_admin or user.is_super_admin %}
-                <li class="sidebar-section-label">Management</li>
-                <li>
-    <a href="{% url 'employee_list' %}" class="{% if 'directory' in request.path %}active{% endif %}">
-        <i class="fa-solid fa-users"></i> Employee Directory
-    </a>
-</li>
-<li>
-                    <a href="{% url 'team_digest' %}" class="{% if 'team-digest' in request.path %}active{% endif %}">
-                        <i class="fa-solid fa-list-ul"></i> Team Digest
-                    </a>
-                </li>
-<li>
-    <a href="{% url 'approval_queue' %}" class="{% if 'leave/approvals' in request.path %}active{% endif %}">
-        <i class="fa-solid fa-clipboard-check"></i> Leave Approvals
-    </a>
-</li>
+            <li class="sidebar-section-label">Management</li>
+            <li>
+                <a href="{% url 'employee_list' %}" class="{% if 'directory' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i> Employee Directory
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cycle_list' %}" class="{% if 'cycles' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-clipboard-list"></i> Review Cycles
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'team_digest' %}" class="{% if 'team-digest' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-list-ul"></i> Team Digest
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'approval_queue' %}"
+                    class="{% if 'leave/approvals' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-clipboard-check"></i> Leave Approvals
+                </a>
+            </li>
 
-<li>
-    <a href="{% url 'team_attendance_today' %}" class="{% if 'attendance/team' in request.path %}active{% endif %}">
-        <i class="fa-solid fa-users-viewfinder"></i> Team Attendance
-    </a>
-</li>
-                <li class="disabled" title="Coming soon"><i class="fa-solid fa-user-shield"></i> Admin Panel</li>
+            <li>
+                <a href="{% url 'team_attendance_today' %}"
+                    class="{% if 'attendance/team' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-users-viewfinder"></i> Team Attendance
+                </a>
+            </li>
+            <li class="disabled" title="Coming soon"><i class="fa-solid fa-user-shield"></i> Admin Panel</li>
             {% endif %}
         </ul>
     </nav>
@@ -107,41 +123,47 @@
         <header class="app-topbar">
             <div class="topbar-spacer"></div>
             <div class="dropdown me-2">
-    <button class="theme-toggle-btn position-relative" type="button" id="notif-bell-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-        <i class="fa-solid fa-bell"></i>
-        {% if unread_notifications_count > 0 %}
-            <span class="notif-badge">{{ unread_notifications_count }}</span>
-        {% endif %}
-    </button>
-    <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu" id="notif-dropdown-menu">
-        <div class="notif-dropdown-header d-flex justify-content-between align-items-center">
-            <span>Notifications</span>
-            <a href="{% url 'notification_list' %}" class="small">View all</a>
-        </div>
-        <div id="notif-dropdown-body">
-            <div class="notif-empty">Loading...</div>
-        </div>
-    </div>
-</div>
-<button id="theme-toggle-btn" class="theme-toggle-btn me-2" title="Toggle dark mode">
-            <button id="theme-toggle-btn" class="theme-toggle-btn me-2" title="Toggle dark mode">
-                {% if user.profile.theme_preference == "DARK" %}
-                    <i class="fa-solid fa-sun"></i>
-                {% else %}
-                    <i class="fa-solid fa-moon"></i>
-                {% endif %}
-            </button>
-            <div class="topbar-user dropdown">
-                <button class="btn dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-                    <img src="{{ user.profile.avatar_url }}" alt="Avatar" class="topbar-avatar">
-                    <span>{{ user.get_full_name|default:user.username }}</span>
+                <button class="theme-toggle-btn position-relative" type="button" id="notif-bell-btn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                    <i class="fa-solid fa-bell"></i>
+                    {% if unread_notifications_count > 0 %}
+                    <span class="notif-badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="{% url 'profile_view' %}"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i>Log Out</a></li>
-                </ul>
+                <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu" id="notif-dropdown-menu">
+                    <div class="notif-dropdown-header d-flex justify-content-between align-items-center">
+                        <span>Notifications</span>
+                        <a href="{% url 'notification_list' %}" class="small">View all</a>
+                    </div>
+                    <div id="notif-dropdown-body">
+                        <div class="notif-empty">Loading...</div>
+                    </div>
+                </div>
             </div>
+            <button id="theme-toggle-btn" class="theme-toggle-btn me-2" title="Toggle dark mode">
+                <button id="theme-toggle-btn" class="theme-toggle-btn me-2" title="Toggle dark mode">
+                    {% if user.profile.theme_preference == "DARK" %}
+                    <i class="fa-solid fa-sun"></i>
+                    {% else %}
+                    <i class="fa-solid fa-moon"></i>
+                    {% endif %}
+                </button>
+                <div class="topbar-user dropdown">
+                    <button class="btn dropdown-toggle d-flex align-items-center gap-2" type="button"
+                        data-bs-toggle="dropdown">
+                        <img src="{{ user.profile.avatar_url }}" alt="Avatar" class="topbar-avatar">
+                        <span>{{ user.get_full_name|default:user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile_view' %}"><i
+                                    class="fa-solid fa-user me-2"></i>My Profile</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i
+                                    class="fa-solid fa-right-from-bracket me-2"></i>Log Out</a></li>
+                    </ul>
+                </div>
         </header>
 
         <main class="app-content">
@@ -152,6 +174,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-    <script src="{% static 'js/theme-toggle.js' %}"></script>
-    <script src="{% static 'js/notifications.js' %}"></script>
+<script src="{% static 'js/theme-toggle.js' %}"></script>
+<script src="{% static 'js/notifications.js' %}"></script>
 {% endblock %}
