@@ -854,3 +854,68 @@ canvas {
 [data-theme="dark"] .note-color-blue { background-color: #1e1f2e; }
 [data-theme="dark"] .note-color-green { background-color: #142a1c; }
 [data-theme="dark"] .note-color-pink { background-color: #2a1620; }
+/* ---- Workspace Search (Phase 25) ---- */
+
+.topbar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.topbar-search i {
+    position: absolute;
+    left: 12px;
+    color: #adb5bd;
+    font-size: 0.85rem;
+}
+
+.topbar-search input {
+    border: 1px solid #e9ecef;
+    border-radius: 2rem;
+    padding: 0.4rem 1rem 0.4rem 2.2rem;
+    font-size: 0.85rem;
+    width: 260px;
+    background-color: #f8f9fb;
+}
+
+.topbar-search input:focus {
+    outline: none;
+    border-color: var(--yw-primary);
+    background-color: #fff;
+}
+
+.search-result-row {
+    display: block;
+    padding: 0.5rem 0;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid #f1f2f9;
+}
+
+.search-result-row:last-child {
+    border-bottom: none;
+}
+
+.search-result-row:hover {
+    background-color: #f8f9fb;
+}
+
+[data-theme="dark"] .topbar-search input {
+    background-color: #262a35;
+    border-color: var(--yw-border);
+    color: var(--yw-text);
+}
+
+[data-theme="dark"] .search-result-row {
+    border-color: var(--yw-border);
+}
+
+[data-theme="dark"] .search-result-row:hover {
+    background-color: #262a35;
+}
+
+@media (max-width: 992px) {
+    .topbar-search input {
+        width: 160px;
+    }
+}

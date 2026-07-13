@@ -20,6 +20,7 @@ urlpatterns = [
     path("performance/", include("apps.performance.urls")),
     path("wiki/", include("apps.wiki.urls")),
     path("notes/", include("apps.notes.urls")),
+    path("search/", include("apps.search.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 

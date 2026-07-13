@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.performance",
     "apps.wiki",
     "apps.notes",
+    "apps.search",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 

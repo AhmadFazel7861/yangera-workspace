@@ -130,9 +130,16 @@
     </nav>
 
     <div class="app-main">
-        <header class="app-topbar">
-            <div class="topbar-spacer"></div>
-            <div class="dropdown me-2">
+    <header class="app-topbar">
+
+        <form method="get" action="{% url 'search_results' %}" class="topbar-search me-3">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" name="q" placeholder="Search workspace..." value="{{ request.GET.q }}">
+        </form>
+
+        <div class="topbar-spacer"></div>
+
+        <div class="dropdown me-2">
                 <button class="theme-toggle-btn position-relative" type="button" id="notif-bell-btn"
                     data-bs-toggle="dropdown" data-bs-auto-close="outside">
                     <i class="fa-solid fa-bell"></i>
