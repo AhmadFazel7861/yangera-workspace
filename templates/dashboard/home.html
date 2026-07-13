@@ -107,7 +107,26 @@
 {% if show_management_widgets %}
 <div class="card p-3 mb-4">
     <h6 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Management Overview</h6>
-    <p class="text-muted small mb-0">Team performance, attendance summaries, and pending approvals will appear here once Attendance (Phase 19) and Leave Management (Phase 20) are built.</p>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a href="{% url 'team_attendance_today' %}" class="text-decoration-none">
+                <div class="text-muted small">Clocked In Today</div>
+                <div class="fs-5 fw-semibold">{{ management_summary.clocked_in_today }} / {{ management_summary.total_active_employees }}</div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'approval_queue' %}" class="text-decoration-none">
+                <div class="text-muted small">Pending Leave Requests</div>
+                <div class="fs-5 fw-semibold {% if management_summary.pending_leave_requests %}text-warning{% endif %}">{{ management_summary.pending_leave_requests }}</div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'team_workload' %}" class="text-decoration-none">
+                <div class="text-muted small">Team Workload</div>
+                <div class="fs-5 fw-semibold">View breakdown →</div>
+            </a>
+        </div>
+    </div>
 </div>
 {% endif %}
 

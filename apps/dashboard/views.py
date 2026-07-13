@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.attendance.models import AttendanceRecord
 from apps.chat.models import Conversation, GroupChatMembership
-from apps.leave.models import LeaveBalance
+from apps.leave.models import LeaveBalance, LeaveRequest
 from apps.projects.models import Project
 from apps.reports.models import DailyReport
 from apps.tasks.models import Task
@@ -34,15 +34,31 @@ def dashboard_home(request):
 
     now = timezone.localtime()
     report_submitted_today = DailyReport.objects.filter(employee=request.user, date=today).exists()
-    show_report_reminder = not report_submitted_today and now.hour >= 16  # after 4 PM local time
+    show_report_reminder = not report_submitted_today and now.hour >= 16
+
+    show_management_widgets = request.user.is_admin or request.user.is_super_admin or request.user.is_manager
+
+    management_summary = None
+    if show_management_widgets:
+        from apps.accounts.models import CustomUser
+        active_employee_count = CustomUser.objects.filter(is_active_employee=True).count()
+        clocked_in_today_count = AttendanceRecord.objects.filter(date=today, clock_in__isnull=False).count()
+        pending_leave_count = LeaveRequest.objects.filter(status=LeaveRequest.Status.PENDING).count()
+
+        management_summary = {
+            "clocked_in_today": clocked_in_today_count,
+            "total_active_employees": active_employee_count,
+            "pending_leave_requests": pending_leave_count,
+        }
 
     context = {
-        "show_management_widgets": request.user.is_admin or request.user.is_super_admin or request.user.is_manager,
+        "show_management_widgets": show_management_widgets,
         "my_tasks_count": my_tasks_count,
         "active_projects_count": active_projects_count,
         "today_attendance": today_attendance,
         "unread_messages_count": unread_messages_count,
         "total_leave_remaining": total_leave_remaining,
         "show_report_reminder": show_report_reminder,
+        "management_summary": management_summary,
     }
     return render(request, "dashboard/home.html", context)

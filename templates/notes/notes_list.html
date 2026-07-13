@@ -1,0 +1,126 @@
+{% extends "app_base.html" %}
+{% block title %}Notes - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Notes</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newNoteModal"><i class="fa-solid fa-plus me-2"></i>New Note</button>
+</div>
+
+<div class="notes-grid">
+    {% for note in notes %}
+        <div class="note-card note-color-{{ note.color|lower }}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="mb-0">{{ note.title|default:"Untitled" }}</h6>
+                <button class="btn btn-sm btn-link p-0 text-dark" onclick="document.getElementById('pin-form-{{ note.id }}').submit();" title="Pin">
+                    <i class="fa-solid fa-thumbtack {% if note.is_pinned %}text-warning{% endif %}"></i>
+                </button>
+            </div>
+            <p class="note-content">{{ note.content|linebreaksbr }}</p>
+
+            {% if note.owner != request.user %}
+                <div class="small text-muted mb-2"><i class="fa-solid fa-share-nodes me-1"></i>Shared by {{ note.owner.get_full_name|default:note.owner.username }}</div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="text-muted small">{{ note.updated_at|timesince }} ago</span>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-link p-0" data-bs-toggle="modal" data-bs-target="#editNoteModal{{ note.id }}"><i class="fa-solid fa-pen"></i></button>
+                    {% if note.owner == request.user %}
+                        <button class="btn btn-sm btn-link p-0" data-bs-toggle="modal" data-bs-target="#shareNoteModal{{ note.id }}"><i class="fa-solid fa-user-plus"></i></button>
+                        <a href="{% url 'note_delete' note.id %}" class="btn btn-sm btn-link p-0 text-danger" onclick="return confirm('Delete this note?');"><i class="fa-solid fa-trash"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <form id="pin-form-{{ note.id }}" method="post" action="{% url 'note_toggle_pin' note.id %}" class="d-none">
+            {% csrf_token %}
+        </form>
+
+        <!-- Edit modal -->
+        <div class="modal fade" id="editNoteModal{{ note.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" action="{% url 'note_update' note.id %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h6 class="modal-title">Edit Note</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="text" name="title" value="{{ note.title }}" class="form-control mb-2" placeholder="Title (optional)">
+                            <textarea name="content" class="form-control mb-2" rows="6">{{ note.content }}</textarea>
+                            <select name="color" class="form-select form-select-sm">
+                                {% for value, label in note.Color.choices %}
+                                    <option value="{{ value }}" {% if note.color == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Share modal (owner only) -->
+        {% if note.owner == request.user %}
+            <div class="modal fade" id="shareNoteModal{{ note.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h6 class="modal-title">Share Note</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            {% if note.shared_with.all %}
+                                <p class="small text-muted mb-2">Currently shared with:</p>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    {% for shared_user in note.shared_with.all %}
+                                        <span class="badge bg-light text-dark">
+                                            {{ shared_user.get_full_name|default:shared_user.username }}
+                                            <a href="{% url 'note_unshare' note.id shared_user.id %}" class="text-danger ms-1"><i class="fa-solid fa-xmark"></i></a>
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <form method="post" action="{% url 'note_share' note.id %}" class="d-flex gap-2">
+                                {% csrf_token %}
+                                {{ share_form.user }}
+                                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% empty %}
+        <div class="text-center text-muted py-5">No notes yet. Create one to get started.</div>
+    {% endfor %}
+</div>
+
+<!-- New note modal -->
+<div class="modal fade" id="newNoteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'note_create' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h6 class="modal-title">New Note</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {{ form.title }}
+                    <div class="mt-2">{{ form.content }}</div>
+                    <div class="mt-2">{{ form.color }}</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

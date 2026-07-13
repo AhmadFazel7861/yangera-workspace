@@ -88,6 +88,11 @@
                     <i class="fa-solid fa-book"></i> Knowledge Base
                 </a>
             </li>
+            <li>
+                <a href="{% url 'notes_list' %}" class="{% if '/notes/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-note-sticky"></i> Notes
+                </a>
+            </li>
 
             {% if user.is_admin or user.is_super_admin %}
             <li class="sidebar-section-label">Management</li>
