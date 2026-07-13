@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}{{ article.title }} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<a href="{% url 'article_list' %}" class="text-decoration-none small text-muted mb-2 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to Knowledge Base</a>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            {% if article.category %}<span class="badge bg-light text-dark mb-2">{{ article.category.name }}</span>{% endif %}
+            <h3 class="mb-1">{{ article.title }}</h3>
+            <p class="text-muted small mb-0">
+                By {{ article.created_by.get_full_name|default:article.created_by.username }} — Updated {{ article.updated_at|timesince }} ago
+                {% if not article.is_published %}<span class="badge bg-warning text-dark ms-2">Draft</span>{% endif %}
+            </p>
+        </div>
+        {% if user.is_admin or user.is_super_admin or user.is_manager %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'article_history' article.slug %}" class="btn btn-sm btn-outline-secondary">History</a>
+                <a href="{% url 'article_update' article.slug %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            </div>
+        {% endif %}
+    </div>
+    <hr>
+    <div class="wiki-content">
+        {{ article.render_html|safe }}
+    </div>
+</div>
+{% endblock %}

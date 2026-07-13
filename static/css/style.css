@@ -771,3 +771,44 @@ canvas {
 [data-theme="dark"] .calendar-cell {
     border-color: var(--yw-border);
 }
+/* ---- Knowledge Base (Phase 23) ---- */
+
+.wiki-content h1, .wiki-content h2, .wiki-content h3 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.wiki-content code {
+    background-color: #f1f2f9;
+    padding: 2px 5px;
+    border-radius: 0.25rem;
+    font-size: 0.85em;
+}
+
+.wiki-content pre {
+    background-color: #f1f2f9;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+}
+
+.wiki-content table {
+    width: 100%;
+    margin: 0.75rem 0;
+}
+
+.wiki-content table, .wiki-content th, .wiki-content td {
+    border: 1px solid #e9ecef;
+    padding: 0.4rem;
+}
+
+[data-theme="dark"] .wiki-content code,
+[data-theme="dark"] .wiki-content pre {
+    background-color: #262a35;
+}
+
+[data-theme="dark"] .wiki-content table,
+[data-theme="dark"] .wiki-content th,
+[data-theme="dark"] .wiki-content td {
+    border-color: var(--yw-border);
+}

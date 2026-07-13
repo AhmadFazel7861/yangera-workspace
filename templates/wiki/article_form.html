@@ -1,0 +1,80 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{% if mode == "create" %}New Article{% else %}Edit Article{% endif %} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="row g-3">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h4 class="mb-4">{% if mode == "create" %}New Article{% else %}Edit Article{% endif %}</h4>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <div class="d-flex gap-2">
+                        {{ form.category }}
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#newCategoryModal">+ New</button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Content (Markdown)</label>
+                    {{ form.content }}
+                </div>
+                <div class="form-check mb-3">
+                    {{ form.is_published }}
+                    <label class="form-check-label">Published (visible to all employees)</label>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'article_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">{% if mode == "create" %}Create Article{% else %}Save Changes{% endif %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-2">Live Preview</h6>
+            <div id="markdown-preview" class="wiki-content small"></div>
+        </div>
+        <div class="card p-3 mt-3">
+            <h6 class="mb-2">Markdown Cheat Sheet</h6>
+            <div class="small text-muted">
+                <code># Heading</code><br>
+                <code>**bold**</code> <code>*italic*</code><br>
+                <code>- list item</code><br>
+                <code>[link](url)</code><br>
+                <code>```code block```</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="newCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'category_create' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h6 class="modal-title">New Category</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" name="name" class="form-control mb-2" placeholder="Category name" required>
+                    <input type="text" name="description" class="form-control" placeholder="Description (optional)">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/markdown-preview.js' %}"></script>
+{% endblock %}

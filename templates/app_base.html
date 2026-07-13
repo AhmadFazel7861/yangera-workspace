@@ -83,6 +83,11 @@
                     <i class="fa-solid fa-star"></i> Performance
                 </a>
             </li>
+            <li>
+                <a href="{% url 'article_list' %}" class="{% if '/wiki/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-book"></i> Knowledge Base
+                </a>
+            </li>
 
             {% if user.is_admin or user.is_super_admin %}
             <li class="sidebar-section-label">Management</li>

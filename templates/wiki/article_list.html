@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+{% block title %}Knowledge Base - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Knowledge Base</h4>
+    {% if user.is_admin or user.is_super_admin or user.is_manager %}
+        <a href="{% url 'article_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>New Article</a>
+    {% endif %}
+</div>
+
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-md-8">
+            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search articles...">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-outline-secondary w-100">Go</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3">
+    {% for article in articles %}
+        <div class="col-md-4">
+            <a href="{% url 'article_detail' article.slug %}" class="text-decoration-none">
+                <div class="card p-3 h-100">
+                    {% if article.category %}<span class="badge bg-light text-dark mb-2">{{ article.category.name }}</span>{% endif %}
+                    <h6 class="mb-1">{{ article.title }}</h6>
+                    <p class="text-muted small mb-0">Updated {{ article.updated_at|timesince }} ago</p>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center text-muted py-5">No articles found.</div>
+    {% endfor %}
+</div>
+{% endblock %}

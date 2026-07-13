@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% block title %}{{ article.title }} - History - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<a href="{% url 'article_detail' article.slug %}" class="text-decoration-none small text-muted mb-2 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to {{ article.title }}</a>
+<h4 class="mb-3">Version History</h4>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Date</th><th>Edited By</th><th></th></tr></thead>
+        <tbody>
+            {% for revision in revisions %}
+                <tr>
+                    <td>{{ revision.created_at|date:"M d, Y H:i" }}</td>
+                    <td>{{ revision.edited_by.get_full_name|default:revision.edited_by.username }}</td>
+                    <td>
+                        {% if not forloop.first %}
+                            <form method="post" action="{% url 'article_restore_revision' article.slug revision.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Restore this version?');">Restore</button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-light text-dark">Current</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

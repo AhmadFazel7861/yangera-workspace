@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.calendarapp",
     "apps.reports",
     "apps.performance",
+    "apps.wiki",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
