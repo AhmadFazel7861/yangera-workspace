@@ -1,0 +1,145 @@
+{% extends "app_base.html" %}
+{% block title %}Analytics - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<h4 class="mb-4">Company Analytics</h4>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6 class="mb-3">Task Completions (Last 30 Days)</h6>
+            <canvas id="completionChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h6 class="mb-3">Daily Attendance (Last 30 Days)</h6>
+            <canvas id="attendanceChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Leave Usage by Type</h6>
+            <canvas id="leaveChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Project Health</h6>
+            <canvas id="projectChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Company-Wide Task Status</h6>
+            <canvas id="taskStatusChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+{{ completion_labels|json_script:"completion-labels" }}
+{{ completion_values|json_script:"completion-values" }}
+{{ attendance_labels|json_script:"attendance-labels" }}
+{{ attendance_values|json_script:"attendance-values" }}
+{{ leave_by_type|json_script:"leave-data" }}
+{{ project_status_breakdown|json_script:"project-data" }}
+{{ project_status_labels|json_script:"project-labels" }}
+{{ task_status_breakdown|json_script:"task-data" }}
+{{ task_status_labels|json_script:"task-labels" }}
+{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const completionLabels = JSON.parse(document.getElementById("completion-labels").textContent);
+    const completionValues = JSON.parse(document.getElementById("completion-values").textContent);
+    const attendanceLabels = JSON.parse(document.getElementById("attendance-labels").textContent);
+    const attendanceValues = JSON.parse(document.getElementById("attendance-values").textContent);
+    const leaveData = JSON.parse(document.getElementById("leave-data").textContent);
+    const projectData = JSON.parse(document.getElementById("project-data").textContent);
+    const projectLabels = JSON.parse(document.getElementById("project-labels").textContent);
+    const taskData = JSON.parse(document.getElementById("task-data").textContent);
+    const taskLabels = JSON.parse(document.getElementById("task-labels").textContent);
+
+    function shortDate(isoStr) {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    }
+
+    new Chart(document.getElementById("completionChart"), {
+        type: "line",
+        data: {
+            labels: completionLabels.map(shortDate),
+            datasets: [{
+                label: "Tasks Completed",
+                data: completionValues,
+                borderColor: "#4f46e5",
+                backgroundColor: "rgba(79, 70, 229, 0.1)",
+                fill: true,
+                tension: 0.3,
+            }],
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+    });
+
+    new Chart(document.getElementById("attendanceChart"), {
+        type: "line",
+        data: {
+            labels: attendanceLabels.map(shortDate),
+            datasets: [{
+                label: "Employees Clocked In",
+                data: attendanceValues,
+                borderColor: "#22c55e",
+                backgroundColor: "rgba(34, 197, 94, 0.1)",
+                fill: true,
+                tension: 0.3,
+            }],
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+    });
+
+    new Chart(document.getElementById("leaveChart"), {
+        type: "doughnut",
+        data: {
+            labels: leaveData.map(item => item.leave_type__name || "Unspecified"),
+            datasets: [{
+                data: leaveData.map(item => item.count),
+                backgroundColor: ["#4f46e5", "#f59e0b", "#22c55e", "#ec4899", "#0ea5e9"],
+            }],
+        },
+        options: { plugins: { legend: { position: "bottom" } } },
+    });
+
+    new Chart(document.getElementById("projectChart"), {
+        type: "pie",
+        data: {
+            labels: projectData.map(item => projectLabels[item.status]),
+            datasets: [{
+                data: projectData.map(item => item.count),
+                backgroundColor: ["#adb5bd", "#22c55e", "#f59e0b", "#4f46e5"],
+            }],
+        },
+        options: { plugins: { legend: { position: "bottom" } } },
+    });
+
+    new Chart(document.getElementById("taskStatusChart"), {
+        type: "bar",
+        data: {
+            labels: taskData.map(item => taskLabels[item.status]),
+            datasets: [{
+                data: taskData.map(item => item.count),
+                backgroundColor: "#4f46e5",
+            }],
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+    });
+});
+</script>
+{% endblock %}

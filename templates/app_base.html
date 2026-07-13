@@ -97,6 +97,11 @@
             {% if user.is_admin or user.is_super_admin %}
             <li class="sidebar-section-label">Management</li>
             <li>
+                    <a href="{% url 'analytics_dashboard' %}" class="{% if '/analytics/' in request.path %}active{% endif %}">
+                        <i class="fa-solid fa-chart-line"></i> Analytics
+                    </a>
+                </li>
+            <li>
                 <a href="{% url 'employee_list' %}" class="{% if 'directory' in request.path %}active{% endif %}">
                     <i class="fa-solid fa-users"></i> Employee Directory
                 </a>

@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.wiki",
     "apps.notes",
     "apps.search",
+    "apps.analytics",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
