@@ -153,13 +153,23 @@ def task_quick_status_update(request, task_id):
     return redirect(request.META.get("HTTP_REFERER", "task_list"))
 
 
+from apps.activitylog.models import ActivityLog
+from apps.activitylog.utils import log_activity
+
+
 @login_required
 def task_delete(request, task_id):
     task = get_object_or_404(Task, id=task_id)
 
     can_delete = task.created_by_id == request.user.id or request.user.is_admin or request.user.is_super_admin
     if can_delete:
+        task_title = task.title
         task.delete()
+        log_activity(
+            actor=request.user,
+            action=ActivityLog.Action.DELETE,
+            description=f"Deleted task '{task_title}'",
+        )
         messages.success(request, "Task deleted.")
     else:
         messages.error(request, "You don't have permission to delete this task.")

@@ -73,6 +73,10 @@ def approval_queue(request):
     return render(request, "leave/approval_queue.html", {"pending_requests": pending_requests})
 
 
+from apps.activitylog.models import ActivityLog
+from apps.activitylog.utils import log_activity
+
+
 @login_required
 @role_required(*MANAGEMENT_ROLES)
 def review_leave_request(request, request_id):
@@ -87,6 +91,13 @@ def review_leave_request(request, request_id):
             leave_request.review_note = form.cleaned_data["review_note"]
             leave_request.reviewed_at = timezone.now()
             leave_request.save()
+
+            log_activity(
+                actor=request.user,
+                action=ActivityLog.Action.APPROVE if action == "approve" else ActivityLog.Action.REJECT,
+                description=f"{leave_request.get_status_display()} {leave_request.employee.username}'s {leave_request.leave_type.name} request",
+                target_object=leave_request,
+            )
 
             create_notification(
                 recipient=leave_request.employee,

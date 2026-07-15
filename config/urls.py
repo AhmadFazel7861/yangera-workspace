@@ -24,6 +24,7 @@ urlpatterns = [
     path("analytics/", include("apps.analytics.urls")),
     path("meetings/", include("apps.meetings.urls")),
     path("admin-panel/", include("apps.adminpanel.urls")),
+    path("logs/", include("apps.activitylog.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 

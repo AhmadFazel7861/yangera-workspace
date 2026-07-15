@@ -159,3 +159,23 @@ def project_progress(request, project_id):
         "status_labels": dict(Task.Status.choices),
         "priority_labels": dict(Task.Priority.choices),
     })    
+
+from apps.activitylog.models import ActivityLog
+from apps.activitylog.utils import log_activity
+
+
+@login_required
+@role_required(*MANAGEMENT_ROLES)
+def project_delete(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    project_name = project.name
+
+    log_activity(
+        actor=request.user,
+        action=ActivityLog.Action.DELETE,
+        description=f"Deleted project '{project_name}'",
+    )
+
+    project.delete()
+    messages.success(request, f"Project '{project_name}' deleted.")
+    return redirect("project_list")

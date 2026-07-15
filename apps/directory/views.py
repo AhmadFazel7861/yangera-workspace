@@ -9,6 +9,8 @@ from apps.accounts.decorators import role_required
 from apps.accounts.models import CustomUser
 
 from .forms import EmployeeCreateForm, EmployeeUpdateForm
+from apps.activitylog.models import ActivityLog
+from apps.activitylog.utils import log_activity
 
 
 @login_required
@@ -54,8 +56,7 @@ def employee_create(request):
     if request.method == "POST":
         form = EmployeeCreateForm(request.POST)
         if form.is_valid():
-            employee = form.save()
-
+            employee = form.save()    
             send_mail(
                 subject="Welcome to Yangera Workspace — Your Login Details",
                 message=(
@@ -88,15 +89,29 @@ def employee_create(request):
 def employee_update(request, user_id):
     """Edit an existing employee's role, contact info, or active status."""
     employee = get_object_or_404(CustomUser, id=user_id)
+    previous_role = employee.role
 
     if request.method == "POST":
         form = EmployeeUpdateForm(request.POST, instance=employee)
         if form.is_valid():
-            form.save()
-            employee.profile.job_title = form.cleaned_data.get("job_title", "")
-            employee.profile.department = form.cleaned_data.get("department", "")
-            employee.profile.save()
-            messages.success(request, f"Employee '{employee.username}' updated successfully.")
+            updated_employee = form.save()
+
+            updated_employee.profile.job_title = form.cleaned_data.get("job_title", "")
+            updated_employee.profile.department = form.cleaned_data.get("department", "")
+            updated_employee.profile.save()
+
+            if updated_employee.role != previous_role:
+                log_activity(
+                    actor=request.user,
+                    action=ActivityLog.Action.ROLE_CHANGE,
+                    description=f"Changed '{updated_employee.username}' role from {previous_role} to {updated_employee.role}",
+                    target_object=updated_employee,
+                )
+
+            messages.success(
+                request,
+                f"Employee '{updated_employee.username}' updated successfully."
+            )
             return redirect("employee_detail", user_id=employee.id)
     else:
         form = EmployeeUpdateForm(
@@ -107,8 +122,15 @@ def employee_update(request, user_id):
             },
         )
 
-    return render(request, "directory/employee_form.html", {"form": form, "mode": "edit", "employee": employee})
-
+    return render(
+        request,
+        "directory/employee_form.html",
+        {
+            "form": form,
+            "mode": "edit",
+            "employee": employee,
+        },
+    )
 
 @login_required
 @role_required(*ADMIN_ROLES)
@@ -119,9 +141,16 @@ def employee_toggle_active(request, user_id):
     """
     employee = get_object_or_404(CustomUser, id=user_id)
     employee.is_active_employee = not employee.is_active_employee
-    employee.is_active = employee.is_active_employee  # also blocks/allows actual login
+    employee.is_active = employee.is_active_employee
     employee.save(update_fields=["is_active_employee", "is_active"])
 
     status = "reactivated" if employee.is_active_employee else "deactivated"
+    log_activity(
+        actor=request.user,
+        action=ActivityLog.Action.REACTIVATE if employee.is_active_employee else ActivityLog.Action.DEACTIVATE,
+        description=f"{status.capitalize()} employee '{employee.username}'",
+        target_object=employee,
+    )
+
     messages.success(request, f"Employee '{employee.username}' has been {status}.")
     return redirect("employee_detail", user_id=employee.id)

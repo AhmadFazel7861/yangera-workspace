@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Activity Log - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Activity Log</h4>
+    <form method="get">
+        <select name="action" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Actions</option>
+            {% for value, label in action_choices %}
+                <option value="{{ value }}" {% if action_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card p-0">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Actor</th><th>Action</th><th>Description</th><th>Date</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td>{{ log.actor.get_full_name|default:log.actor.username|default:"System" }}</td>
+                    <td><span class="badge bg-light text-dark">{{ log.get_action_display }}</span></td>
+                    <td class="small">{{ log.description }}</td>
+                    <td class="text-muted small">{{ log.created_at|date:"M d, Y H:i" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No activity recorded yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small mt-2">Showing the 200 most recent entries. Full history is available via Django Admin.</p>
+{% endblock %}

@@ -30,6 +30,10 @@ def toggle_theme(request):
 
     return JsonResponse({"theme": profile.theme_preference})
 
+from apps.activitylog.models import ActivityLog
+from apps.activitylog.utils import log_activity
+
+
 @login_required
 @role_required(*SUPER_ADMIN_ONLY)
 def company_settings_view(request):
@@ -39,6 +43,12 @@ def company_settings_view(request):
         form = CompanySettingsForm(request.POST, request.FILES, instance=settings_obj)
         if form.is_valid():
             form.save()
+            log_activity(
+                actor=request.user,
+                action=ActivityLog.Action.SETTINGS_CHANGE,
+                description="Updated company settings",
+                target_object=settings_obj,
+            )
             messages.success(request, "Company settings updated.")
             return redirect("company_settings")
     else:

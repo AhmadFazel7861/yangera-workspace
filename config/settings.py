@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.analytics",
     "apps.meetings",
     "apps.adminpanel",
+    "apps.activitylog",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
