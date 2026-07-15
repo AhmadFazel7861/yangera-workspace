@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% block title %}Schedule Meeting - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="card p-4" style="max-width: 600px;">
+    <h4 class="mb-4">Schedule a Meeting</h4>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            {{ form.title }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Participants</label>
+            {{ form.participants }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Related Project (optional)</label>
+            {{ form.project }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Scheduled For (leave blank to start now)</label>
+            {{ form.scheduled_for }}
+        </div>
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'meeting_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create Meeting</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

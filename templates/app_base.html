@@ -36,6 +36,11 @@
                 </a>
             </li>
             <li>
+                <a href="{% url 'meeting_list' %}" class="{% if '/meetings/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-video"></i> Meetings
+                </a>
+            </li>
+            <li>
                 <a href="{% url 'task_list' %}"
                     class="{% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
                     <i class="fa-solid fa-list-check"></i> Tasks
@@ -129,7 +134,13 @@
                     <i class="fa-solid fa-users-viewfinder"></i> Team Attendance
                 </a>
             </li>
-            <li class="disabled" title="Coming soon"><i class="fa-solid fa-user-shield"></i> Admin Panel</li>
+            {% if user.is_super_admin %}
+                    <li>
+                        <a href="{% url 'admin_dashboard' %}" class="{% if '/admin-panel/' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-user-shield"></i> Admin Panel
+                        </a>
+                    </li>
+                {% endif %}
             {% endif %}
         </ul>
     </nav>

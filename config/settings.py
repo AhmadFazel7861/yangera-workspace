@@ -14,11 +14,14 @@ SECRET_KEY = config("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "172.20.10.3", "twiddle-dangle-pep.ngrok-free.dev"]
+
+CSRF_TRUSTED_ORIGINS = ["http://172.20.10.3:8000", "https://twiddle-dangle-pep.ngrok-free.dev"]
 
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -45,6 +48,8 @@ INSTALLED_APPS = [
     "apps.notes",
     "apps.search",
     "apps.analytics",
+    "apps.meetings",
+    "apps.adminpanel",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -152,3 +157,10 @@ ALLOWED_UPLOAD_EXTENSIONS = [
     ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg",
     ".mp4", ".mov", ".avi",
 ]
+ASGI_APPLICATION = "config.asgi.application"
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    },
+}

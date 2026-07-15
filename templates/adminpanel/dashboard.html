@@ -1,0 +1,72 @@
+{% extends "app_base.html" %}
+{% block title %}Admin Panel - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<h4 class="mb-4">Admin Control Panel</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="card p-3">
+            <div class="text-muted small">Employees</div>
+            <div class="fs-4 fw-semibold">{{ total_employees }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card p-3">
+            <div class="text-muted small">Projects</div>
+            <div class="fs-4 fw-semibold">{{ total_projects }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card p-3">
+            <div class="text-muted small">Open Tasks</div>
+            <div class="fs-4 fw-semibold">{{ total_open_tasks }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card p-3">
+            <div class="text-muted small">Pending Leave</div>
+            <div class="fs-4 fw-semibold {% if pending_leave %}text-warning{% endif %}">{{ pending_leave }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card p-3">
+            <div class="text-muted small">Wiki Articles</div>
+            <div class="fs-4 fw-semibold">{{ total_articles }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card p-3">
+            <div class="text-muted small">Storage Used</div>
+            <div class="fs-4 fw-semibold">{{ total_storage_mb }} MB</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3"><i class="fa-solid fa-building me-2 text-primary"></i>Company</h6>
+            <a href="{% url 'company_settings' %}" class="d-block mb-2 text-decoration-none">Company Settings</a>
+            <a href="{% url 'calendar_view' %}" class="d-block mb-2 text-decoration-none">Manage Calendar Events</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3"><i class="fa-solid fa-users me-2 text-primary"></i>People</h6>
+            <a href="{% url 'employee_list' %}" class="d-block mb-2 text-decoration-none">Employee Directory</a>
+            <a href="{% url 'team_attendance_today' %}" class="d-block mb-2 text-decoration-none">Team Attendance</a>
+            <a href="{% url 'approval_queue' %}" class="d-block mb-2 text-decoration-none">Leave Approvals</a>
+            <a href="{% url 'team_digest' %}" class="d-block mb-2 text-decoration-none">Daily Reports Digest</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Insights</h6>
+            <a href="{% url 'analytics_dashboard' %}" class="d-block mb-2 text-decoration-none">Company Analytics</a>
+            <a href="{% url 'cycle_list' %}" class="d-block mb-2 text-decoration-none">Performance Review Cycles</a>
+            <a href="/admin/" class="d-block mb-2 text-decoration-none">Django Admin (advanced)</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

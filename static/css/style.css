@@ -919,3 +919,63 @@ canvas {
         width: 160px;
     }
 }
+/* ---- Video Meetings (Phase 27) ---- */
+
+.meeting-room {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 140px);
+}
+
+.meeting-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1rem;
+}
+
+.video-grid {
+    flex-grow: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    overflow-y: auto;
+}
+
+.video-tile {
+    position: relative;
+    background-color: #1a1c22;
+    border-radius: var(--yw-radius);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+}
+
+.video-tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.video-label {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 0.3rem;
+}
+
+.meeting-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    padding-top: 1rem;
+}
+
+.meeting-controls button {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}

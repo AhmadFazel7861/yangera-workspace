@@ -22,6 +22,8 @@ urlpatterns = [
     path("notes/", include("apps.notes.urls")),
     path("search/", include("apps.search.urls")),
     path("analytics/", include("apps.analytics.urls")),
+    path("meetings/", include("apps.meetings.urls")),
+    path("admin-panel/", include("apps.adminpanel.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 

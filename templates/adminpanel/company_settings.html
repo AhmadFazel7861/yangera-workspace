@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}Company Settings - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<a href="{% url 'admin_dashboard' %}" class="text-decoration-none small text-muted mb-2 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to Admin Panel</a>
+
+<div class="card p-4" style="max-width: 550px;">
+    <h4 class="mb-4">Company Settings</h4>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Company Name</label>
+            {{ form.company_name }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Logo</label>
+            {{ form.logo }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Favicon</label>
+            {{ form.favicon }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Primary Color</label>
+            {{ form.primary_color }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Work Start Time</label>
+            {{ form.work_start_time }}
+            <div class="form-text">Employees clocking in after this time are flagged as late (Attendance, Phase 18).</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+    </form>
+</div>
+{% endblock %}

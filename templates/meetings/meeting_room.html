@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ meeting.title }} - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="meeting-room" data-room-id="{{ meeting.room_id }}" data-user-id="{{ request.user.id }}" data-username="{{ request.user.get_full_name|default:request.user.username }}">
+    <div class="meeting-header">
+        <h5 class="mb-0">{{ meeting.title }}</h5>
+        <button id="leave-meeting-btn" class="btn btn-danger btn-sm"><i class="fa-solid fa-phone-slash me-1"></i>Leave</button>
+    </div>
+
+    <div id="video-grid" class="video-grid">
+        <div class="video-tile" id="local-video-tile">
+            <video id="local-video" autoplay muted playsinline></video>
+            <div class="video-label">You</div>
+        </div>
+    </div>
+
+    <div class="meeting-controls">
+        <button id="toggle-mic-btn" class="btn btn-outline-secondary"><i class="fa-solid fa-microphone"></i></button>
+        <button id="toggle-camera-btn" class="btn btn-outline-secondary"><i class="fa-solid fa-video"></i></button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/meeting-room.js' %}"></script>
+{% endblock %}
