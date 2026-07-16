@@ -42,7 +42,7 @@
         <tbody>
             {% for employee in employees %}
                 <tr>
-                    <td><img src="{{ employee.profile.avatar_url }}" class="rounded-circle" style="width: 36px; height: 36px; object-fit: cover;"></td>
+                    <td><img src="{{ employee.profile.avatar_url }}" loading="lazy" class="rounded-circle" style="width: 36px; height: 36px; object-fit: cover;"></td>
                     <td>{{ employee.get_full_name|default:employee.username }}</td>
                     <td><span class="badge bg-light text-dark">{{ employee.get_role_display }}</span></td>
                     <td>{{ employee.profile.department|default:"—" }}</td>

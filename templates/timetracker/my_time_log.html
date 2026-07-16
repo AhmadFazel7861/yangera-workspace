@@ -14,9 +14,7 @@
     <div class="card p-3 mb-2">
         <div class="d-flex justify-content-between mb-2">
             <strong>{{ day|date:"l, M d, Y" }}</strong>
-            {% with total_seconds=daily_totals|get_item:day %}
-                <span class="text-muted small">{{ total_seconds|floatformat:0 }}s total</span>
-            {% endwith %}
+            <span class="text-muted small">{{ daily_totals|get_item:day }} total</span>
         </div>
         {% for entry in entries %}
             <div class="d-flex justify-content-between small py-1 border-top">

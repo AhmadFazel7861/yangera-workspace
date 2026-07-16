@@ -1,8 +1,11 @@
 {% extends "app_base.html" %}
+{% load static cache %}
 {% block title %}Analytics - Yangera Workspace{% endblock %}
 
 {% block page_content %}
 <h4 class="mb-4">Company Analytics</h4>
+
+{% cache 900 analytics_dashboard %}
 
 <div class="row g-3 mb-3">
     <div class="col-md-6">
@@ -49,6 +52,8 @@
 {{ project_status_labels|json_script:"project-labels" }}
 {{ task_status_breakdown|json_script:"task-data" }}
 {{ task_status_labels|json_script:"task-labels" }}
+
+{% endcache %}
 {% endblock %}
 
 {% block extra_head %}

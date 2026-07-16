@@ -15,12 +15,8 @@ def notification_list(request):
 
 @login_required
 def notification_dropdown(request):
-    """
-    Returns the 8 most recent notifications as an HTML fragment,
-    loaded via AJAX into the topbar dropdown — not a full page.
-    """
-    notifications = request.user.notifications.all()[:8]
-    return render(request, "notifications/_dropdown_items.html", {"notifications": notifications})
+    notifications = Notification.objects.filter(recipient=request.user).select_related("content_type")[:20]
+    return render(request, "notifications/_dropdown.html", {"notifications": notifications})
 
 
 @login_required

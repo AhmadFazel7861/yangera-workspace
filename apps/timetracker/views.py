@@ -69,8 +69,14 @@ def my_time_log(request):
     for entry in entries:
         entries_by_day[entry.started_at.date()].append(entry)
 
-    daily_totals = {
-        day: sum(e.duration_seconds for e in day_entries) for day, day_entries in entries_by_day.items()
+    def format_duration(total_seconds):
+        hours, remainder = divmod(int(total_seconds), 3600)
+        minutes, _ = divmod(remainder, 60)
+        return f"{hours}h {minutes}m" if hours else f"{minutes}m"
+
+    daily_totals_display = {
+        day: format_duration(sum(e.duration_seconds for e in day_entries))
+        for day, day_entries in entries_by_day.items()
     }
 
     week_start = timezone.localdate() - timezone.timedelta(days=timezone.localdate().weekday())
@@ -80,6 +86,6 @@ def my_time_log(request):
 
     return render(request, "timetracker/my_time_log.html", {
         "entries_by_day": dict(sorted(entries_by_day.items(), reverse=True)),
-        "daily_totals": daily_totals,
+        "daily_totals": daily_totals_display,
         "week_total_hours": round(week_total_seconds / 3600, 1),
     })

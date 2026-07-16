@@ -57,7 +57,7 @@
             <h6 class="mb-3">Team</h6>
             {% for member in project.members.all %}
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <img src="{{ member.profile.avatar_url }}" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
+                    <img src="{{ member.profile.avatar_url }}" loading="lazy" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
                     <span class="small">{{ member.get_full_name|default:member.username }}</span>
                 </div>
             {% empty %}

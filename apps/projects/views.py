@@ -15,10 +15,10 @@ from .models import Project
 @login_required
 def project_list(request):
     if request.user.is_admin or request.user.is_super_admin or request.user.is_manager:
-        projects = Project.objects.all()
+        projects = Project.objects.prefetch_related("tasks", "members")
     else:
         projects = Project.objects.filter(members=request.user) | Project.objects.filter(owner=request.user)
-        projects = projects.distinct()
+        projects = projects.distinct().prefetch_related("tasks", "members")
 
     return render(request, "projects/project_list.html", {"projects": projects})
 

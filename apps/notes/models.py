@@ -27,6 +27,9 @@ class Note(models.Model):
 
     class Meta:
         ordering = ["-is_pinned", "-updated_at"]
+        indexes = [
+            models.Index(fields=["owner", "is_pinned"]),
+        ]
 
     def __str__(self):
         return self.title or f"Note by {self.owner} ({self.created_at.date()})"

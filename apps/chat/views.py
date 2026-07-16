@@ -13,7 +13,6 @@ from .models import Conversation, Message
 
 @login_required
 def inbox(request):
-    """List of the logged-in user's private conversations AND groups, merged and sorted by recent activity."""
     conversations = Conversation.objects.filter(
         participant_one=request.user
     ) | Conversation.objects.filter(
@@ -22,7 +21,7 @@ def inbox(request):
     conversations = conversations.select_related("participant_one", "participant_two").distinct()
 
     from .models import GroupChat
-    groups = GroupChat.objects.filter(memberships__user=request.user).distinct()
+    groups = GroupChat.objects.filter(memberships__user=request.user).distinct().prefetch_related("memberships")
 
     return render(request, "chat/inbox.html", {"conversations": conversations, "groups": groups})
 
