@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% load attendance_extras %}
+{% block title %}My Time Log - Yangera Workspace{% endblock %}
+
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">My Time Log</h4>
+    <div class="card px-3 py-2">
+        <span class="text-muted small">This Week: <strong>{{ week_total_hours }}h</strong></span>
+    </div>
+</div>
+
+{% for day, entries in entries_by_day.items %}
+    <div class="card p-3 mb-2">
+        <div class="d-flex justify-content-between mb-2">
+            <strong>{{ day|date:"l, M d, Y" }}</strong>
+            {% with total_seconds=daily_totals|get_item:day %}
+                <span class="text-muted small">{{ total_seconds|floatformat:0 }}s total</span>
+            {% endwith %}
+        </div>
+        {% for entry in entries %}
+            <div class="d-flex justify-content-between small py-1 border-top">
+                <span>{{ entry.task.title }}</span>
+                <span class="text-muted">{{ entry.started_at|time:"H:i" }} – {{ entry.ended_at|time:"H:i" }} ({{ entry.duration_display }})</span>
+            </div>
+        {% endfor %}
+    </div>
+{% empty %}
+    <p class="text-muted text-center py-5">No time logged yet. Start a timer from any task to begin tracking.</p>
+{% endfor %}
+{% endblock %}

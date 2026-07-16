@@ -979,3 +979,27 @@ canvas {
     height: 48px;
     border-radius: 50%;
 }
+/* ---- Time Tracker (Phase 30) ---- */
+
+.timer-running-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 0.35rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.78rem;
+    text-decoration: none;
+    animation: pulse-timer 2s infinite;
+}
+
+@keyframes pulse-timer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+[data-theme="dark"] .timer-running-badge {
+    background-color: #3d2f0f;
+    color: #fbbf24;
+}

@@ -22,7 +22,7 @@
 
     {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body data-session-timeout="{{ company_settings.session_timeout_minutes }}">
 
     {% if messages %}
         <div class="container mt-3">

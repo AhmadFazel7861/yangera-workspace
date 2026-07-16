@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.meetings",
     "apps.adminpanel",
     "apps.activitylog",
+    "apps.timetracker",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -61,6 +62,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.accounts.middleware.ForcePasswordChangeMiddleware",
+    "apps.branding.middleware.TimezoneMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

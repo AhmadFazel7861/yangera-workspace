@@ -25,11 +25,26 @@
             {{ form.primary_color }}
         </div>
         <div class="mb-3">
-            <label class="form-label">Work Start Time</label>
-            {{ form.work_start_time }}
-            <div class="form-text">Employees clocking in after this time are flagged as late (Attendance, Phase 18).</div>
+    <label class="form-label">Work Start Time</label>
+    {{ form.work_start_time }}
+    <div class="form-text">Employees clocking in after this time are flagged as late (Attendance, Phase 18).</div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Timezone</label>
+    {{ form.timezone_name }}
+    <div class="form-text">
+        Full list:
+        <a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank">
+            Wikipedia timezone database
+        </a>
+    </div>
+</div>
+<div class="mb-3">
+            <label class="form-label">Auto-Logout After Inactivity (minutes)</label>
+            {{ form.session_timeout_minutes }}
         </div>
-        <button type="submit" class="btn btn-primary">Save Settings</button>
+<button type="submit" class="btn btn-primary">Save Settings</button>
     </form>
 </div>
 {% endblock %}

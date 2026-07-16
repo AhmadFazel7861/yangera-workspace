@@ -66,6 +66,11 @@
                     <i class="fa-solid fa-clock"></i> Attendance
                 </a>
             </li>
+            <li>
+                <a href="{% url 'my_time_log' %}" class="{% if '/time/' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-stopwatch"></i> Time Log
+                </a>
+            </li>
 
             <li>
                 <a href="{% url 'my_leave' %}" class="{% if '/leave/' in request.path %}active{% endif %}">
@@ -160,6 +165,11 @@
 
         <div class="topbar-spacer"></div>
 
+        <a id="timer-running-badge" href="#" class="timer-running-badge d-none me-2">
+                <i class="fa-solid fa-stopwatch"></i>
+                <span class="timer-task-name"></span>
+            </a>
+
         <div class="dropdown me-2">
                 <button class="theme-toggle-btn position-relative" type="button" id="notif-bell-btn"
                     data-bs-toggle="dropdown" data-bs-auto-close="outside">
@@ -214,4 +224,6 @@
 {% block extra_scripts %}
 <script src="{% static 'js/theme-toggle.js' %}"></script>
 <script src="{% static 'js/notifications.js' %}"></script>
+<script src="{% static 'js/timer-widget.js' %}"></script>
+<script src="{% static 'js/inactivity-logout.js' %}"></script>
 {% endblock %}

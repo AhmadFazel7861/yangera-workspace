@@ -103,11 +103,17 @@ def task_detail(request, task_id):
 
     comments = task.comments.select_related("author")
 
+    from apps.timetracker.models import TimeEntry
+    user_has_running_timer_on_this_task = TimeEntry.objects.filter(
+        task=task, employee=request.user, ended_at__isnull=True
+    ).exists()
+
     return render(request, "tasks/task_detail.html", {
         "task": task,
         "comments": comments,
         "comment_form": comment_form,
         "status_choices": Task.Status.choices,
+        "user_has_running_timer_on_this_task": user_has_running_timer_on_this_task,
     })
 
 

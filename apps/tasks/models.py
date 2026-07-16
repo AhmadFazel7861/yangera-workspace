@@ -85,6 +85,19 @@ class Task(models.Model):
 
         super().save(*args, **kwargs)
 
+    @property
+    def total_time_logged(self):
+        total_seconds = sum(
+            e.duration_seconds for e in self.time_entries.all()
+        )
+
+        hours, remainder = divmod(int(total_seconds), 3600)
+        minutes, _ = divmod(remainder, 60)
+
+        if hours:
+            return f"{hours}h {minutes}m"
+
+        return f"{minutes}m"
 
 class TaskComment(models.Model):
     task = models.ForeignKey(

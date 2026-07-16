@@ -21,6 +21,15 @@ class CompanySettings(models.Model):
     default="09:00",
     help_text="Employees clocking in after this time are flagged as late.",
     )
+    timezone_name = models.CharField(
+        max_length=50,
+        default="UTC",
+        help_text="e.g. Asia/Kabul, America/New_York, Europe/London",
+    )
+    session_timeout_minutes = models.PositiveIntegerField(
+        default=30,
+        help_text="Automatically log out inactive users after this many minutes.",
+    )
 
     def save(self, *args, **kwargs):
         # Enforce singleton: always force pk=1, so there's never more than one row.
