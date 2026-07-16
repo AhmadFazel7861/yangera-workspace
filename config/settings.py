@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.adminpanel",
     "apps.activitylog",
     "apps.timetracker",
+    "apps.backup",
 ]
 AUTH_USER_MODEL = "accounts.CustomUser"
 
@@ -167,3 +168,6 @@ CHANNEL_LAYERS = {
         "BACKEND": "channels.layers.InMemoryChannelLayer",
     },
 }
+# Backups (Phase 32)
+BACKUP_ROOT = BASE_DIR / "backups"
+BACKUP_RETENTION_DAYS = 14

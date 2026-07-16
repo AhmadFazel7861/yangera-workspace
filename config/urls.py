@@ -26,6 +26,7 @@ urlpatterns = [
     path("admin-panel/", include("apps.adminpanel.urls")),
     path("logs/", include("apps.activitylog.urls")),
     path("time/", include("apps.timetracker.urls")),
+    path("backups/", include("apps.backup.urls")),
     path("", include("apps.dashboard.urls")),
 ]
 
