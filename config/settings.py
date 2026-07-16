@@ -169,6 +169,17 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard_home"  # We'll create this URL name in Phase 6 (Dashboard)
 LOGOUT_REDIRECT_URL = "login"
 
+# Session security hardening (Phase 34)
+SESSION_COOKIE_HTTPONLY = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_COOKIE_SAMESITE = "Lax"
+
+# Enable these after HTTPS is live (Phase 39)
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+
+SESSION_COOKIE_AGE = 3600
+
 # Email backend (development only — prints emails to the console instead of sending real ones)
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = "no-reply@yangeraworkspace.local"
@@ -190,3 +201,8 @@ CHANNEL_LAYERS = {
 # Backups (Phase 32)
 BACKUP_ROOT = BASE_DIR / "backups"
 BACKUP_RETENTION_DAYS = 14
+
+# Security headers (fully effective once HTTPS is live in Phase 39)
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"

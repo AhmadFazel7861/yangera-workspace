@@ -1,18 +1,12 @@
 import json
 
+from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
+
+from .models import Meeting
 
 
 class SignalingConsumer(AsyncWebsocketConsumer):
-    """
-    Relays WebRTC signaling messages (offers, answers, ICE candidates)
-    between participants in the same meeting room. This consumer does
-    NOT touch the actual audio/video — that flows directly between
-    browsers once WebRTC connections are established. This is purely
-    the "handshake" layer that helps browsers find and connect to
-    each other.
-    """
-
     async def connect(self):
         self.room_id = self.scope["url_route"]["kwargs"]["room_id"]
         self.room_group_name = f"meeting_{self.room_id}"
@@ -22,10 +16,14 @@ class SignalingConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
 
+        is_participant = await self._check_is_participant()
+        if not is_participant:
+            await self.close()
+            return
+
         await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         await self.accept()
 
-        # Tell everyone else in the room that a new participant joined.
         await self.channel_layer.group_send(
             self.room_group_name,
             {
@@ -37,6 +35,14 @@ class SignalingConsumer(AsyncWebsocketConsumer):
                 },
             },
         )
+
+    @database_sync_to_async
+    def _check_is_participant(self):
+        try:
+            meeting = Meeting.objects.get(room_id=self.room_id)
+            return meeting.is_participant(self.user)
+        except Meeting.DoesNotExist:
+            return False
 
     async def disconnect(self, close_code):
         if hasattr(self, "room_group_name"):
@@ -51,7 +57,6 @@ class SignalingConsumer(AsyncWebsocketConsumer):
 
     async def receive(self, text_data):
         data = json.loads(text_data)
-        # Attach who sent this message, then relay to everyone else in the room.
         data["sender_id"] = self.user.id
 
         await self.channel_layer.group_send(
@@ -61,7 +66,6 @@ class SignalingConsumer(AsyncWebsocketConsumer):
 
     async def signal_message(self, event):
         message = event["message"]
-        # Don't echo a message back to its own sender.
         if message.get("sender_id") == self.user.id:
             return
         await self.send(text_data=json.dumps(message))
