@@ -135,16 +135,19 @@ def employee_update(request, user_id):
 @login_required
 @role_required(*ADMIN_ROLES)
 def employee_toggle_active(request, user_id):
-    """
-    Toggles is_active_employee (soft disable/enable) — NOT is_active,
-    and NOT deletion. Preserves all historical data for audit purposes.
-    """
     employee = get_object_or_404(CustomUser, id=user_id)
     employee.is_active_employee = not employee.is_active_employee
     employee.is_active = employee.is_active_employee
     employee.save(update_fields=["is_active_employee", "is_active"])
 
     status = "reactivated" if employee.is_active_employee else "deactivated"
+
+    if not employee.is_active_employee:
+        from apps.leave.models import LeaveRequest
+        LeaveRequest.objects.filter(employee=employee, status=LeaveRequest.Status.PENDING).update(
+            status=LeaveRequest.Status.CANCELLED
+        )
+
     log_activity(
         actor=request.user,
         action=ActivityLog.Action.REACTIVATE if employee.is_active_employee else ActivityLog.Action.DEACTIVATE,

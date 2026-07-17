@@ -36,7 +36,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleSignalingMessage(data) {
-        if (data.type === "user_joined") {
+        if (data.type === "existing_participants") {
+            // We just joined — proactively connect to everyone already here.
+            for (const participant of data.participants) {
+                if (localStream) {
+                    await createPeerConnection(participant.user_id, participant.username, true);
+                }
+            }
+        } else if (data.type === "user_joined") {
             // Someone new joined — if we already have our camera on, initiate a connection to them.
             if (localStream) {
                 await createPeerConnection(data.user_id, data.username, true);

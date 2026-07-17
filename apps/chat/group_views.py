@@ -142,7 +142,23 @@ def group_members_view(request, group_id):
             messages.success(request, f"{target_user.get_full_name() or target_user.username} added to the group.")
 
         elif action == "remove" and target_user_id:
-            GroupChatMembership.objects.filter(group=group, user_id=target_user_id).delete()
+            removed_user_id = int(target_user_id)
+            GroupChatMembership.objects.filter(group=group, user_id=removed_user_id).delete()
+
+            from apps.accounts.models import CustomUser
+            from apps.notifications.models import Notification
+            from apps.notifications.utils import create_notification
+            try:
+                removed_user = CustomUser.objects.get(id=removed_user_id)
+                create_notification(
+                    recipient=removed_user,
+                    title="Removed from group",
+                    message=f"You were removed from '{group.name}'",
+                    category=Notification.Category.CHAT,
+                )
+            except CustomUser.DoesNotExist:
+                pass
+
             messages.success(request, "Member removed from the group.")
 
         return redirect("group_members", group_id=group.id)
