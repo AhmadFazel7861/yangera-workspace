@@ -99,6 +99,15 @@ class FileUpload(models.Model):
     def file_extension(self):
         return os.path.splitext(self.original_filename)[1].lower().lstrip(".")
 
+    IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
+    VIDEO_EXTENSIONS = {"mp4", "mov", "webm", "avi"}
+
+    def is_image(self):
+        return self.file_extension() in self.IMAGE_EXTENSIONS
+
+    def is_video(self):
+        return self.file_extension() in self.VIDEO_EXTENSIONS
+
     def can_view(self, user):
         if user.is_admin or user.is_super_admin:
             return True

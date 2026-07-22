@@ -23,7 +23,25 @@
                     <div class="kanban-card {% if task.is_overdue %}kanban-card-overdue{% endif %}"
                          draggable="true"
                          data-task-id="{{ task.id }}">
-                        <a href="{% url 'task_detail' task.id %}" class="kanban-card-title">{{ task.title }}</a>
+                        <div class="d-flex justify-content-between align-items-start">
+                            <a href="{% url 'task_detail' task.id %}" class="kanban-card-title">{{ task.title }}</a>
+                            <div class="dropdown kanban-move-menu">
+                                <button class="btn btn-sm btn-link p-0 text-muted" data-bs-toggle="dropdown"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    {% for col in columns %}
+                                        {% if col.status != task.status %}
+                                        <li>
+                                            <form method="post" action="{% url 'task_update_status_ajax' task.id %}" class="kanban-move-form">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="status" value="{{ col.status }}">
+                                                <button type="submit" class="dropdown-item">Move to {{ col.label }}</button>
+                                            </form>
+                                        </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
                         <div class="kanban-card-meta">
                             <span class="badge
                                 {% if task.priority == 'URGENT' %}bg-danger
@@ -53,6 +71,21 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".kanban-move-form").forEach((form) => {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: "POST",
+                headers: { "X-CSRFToken": formData.get("csrfmiddlewaretoken") },
+                body: formData,
+            }).then(() => window.location.reload());
+        });
+    });
+});
+</script>
     <script src="{% static 'js/theme-toggle.js' %}"></script>
     <script src="{% static 'js/notifications.js' %}"></script>
     <script src="{% static 'js/kanban.js' %}"></script>

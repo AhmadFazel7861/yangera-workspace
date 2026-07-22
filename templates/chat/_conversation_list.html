@@ -1,33 +1,41 @@
 {% load static chat_extras %}
-<div class="chat-conversation-list">
+<div class="chat-conversation-list" id="chat-conv-list">
     {% for conversation in conversations %}
-        {% with other=conversation|other_participant:request.user %}
-        <a href="{% url 'chat_conversation' conversation.id %}" class="chat-conv-item">
+        {% with other=conversation|other_participant:request.user unread=conversation|unread_count_for:request.user %}
+        <a href="{% url 'chat_conversation' conversation.id %}" class="chat-conv-item {% if unread %}has-unread{% endif %}" data-conversation-id="{{ conversation.id }}">
             <img src="{{ other.profile.avatar_url|default:'/static/images/default-avatar.png' }}" loading="lazy" class="chat-conv-avatar">
             <div class="chat-conv-info">
                 <div class="chat-conv-name">{{ other.get_full_name|default:other.username }}</div>
-                <div class="chat-conv-preview">
+                <div class="chat-conv-preview" data-preview-text>
                     {% with last=conversation.last_message %}
-                        {% if last %}{{ last.body|truncatechars:40 }}{% else %}No messages yet{% endif %}
+                        {% if last %}{{ last.body|truncatechars:40|default:"📎 Attachment" }}{% else %}No messages yet{% endif %}
                     {% endwith %}
                 </div>
             </div>
+            {% if unread %}<span class="chat-unread-badge">{{ unread }}</span>{% endif %}
         </a>
         {% endwith %}
     {% endfor %}
 
     {% for group in groups %}
-        <a href="{% url 'group_chat_conversation' group.id %}" class="chat-conv-item">
-            <div class="chat-group-icon chat-conv-avatar"><i class="fa-solid fa-users"></i></div>
+        {% with unread=group|unread_count_for:request.user %}
+        <a href="{% url 'group_chat_conversation' group.id %}" class="chat-conv-item {% if unread %}has-unread{% endif %}" data-group-id="{{ group.id }}">
+            {% if group.avatar_url %}
+                <img src="{{ group.avatar_url }}" class="chat-conv-avatar">
+            {% else %}
+                <div class="chat-group-icon chat-conv-avatar"><i class="fa-solid fa-users"></i></div>
+            {% endif %}
             <div class="chat-conv-info">
                 <div class="chat-conv-name">{{ group.name }}</div>
-                <div class="chat-conv-preview">
+                <div class="chat-conv-preview" data-preview-text>
                     {% with last=group.last_message %}
                         {% if last %}{{ last.sender.username }}: {{ last.body|truncatechars:30 }}{% else %}No messages yet{% endif %}
                     {% endwith %}
                 </div>
             </div>
+            {% if unread %}<span class="chat-unread-badge">{{ unread }}</span>{% endif %}
         </a>
+        {% endwith %}
     {% endfor %}
 
     {% if not conversations and not groups %}

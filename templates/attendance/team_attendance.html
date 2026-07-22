@@ -4,7 +4,8 @@
 {% block page_content %}
 <h4 class="mb-3">Team Attendance — {{ today|date:"F d, Y" }}</h4>
 
-<div class="card p-0">
+<div class="card p-0 d-none d-md-block">
+    <div class="table-responsive-wrapper">
     <table class="table mb-0 align-middle">
         <thead><tr><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Status</th></tr></thead>
         <tbody>
@@ -33,5 +34,34 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
+</div>
+
+<div class="attendance-card-list d-md-none">
+    {% for row in rows %}
+        <div class="attendance-card">
+            <img src="{{ row.employee.profile.avatar_url }}" class="attendance-card-avatar">
+            <div class="attendance-card-info">
+                <div class="attendance-card-name">{{ row.employee.get_full_name|default:row.employee.username }}</div>
+                <div class="attendance-card-times">
+                    <span class="clock-in"><i class="fa-solid fa-arrow-right-to-bracket me-1"></i>{% if row.record.clock_in %}{{ row.record.clock_in|time:"H:i" }}{% else %}—{% endif %}</span>
+                    <span class="clock-out"><i class="fa-solid fa-arrow-right-from-bracket me-1"></i>{% if row.record.clock_out %}{{ row.record.clock_out|time:"H:i" }}{% else %}—{% endif %}</span>
+                </div>
+            </div>
+            <div class="attendance-card-status">
+                {% if row.on_leave %}
+                    <span class="badge bg-primary-subtle text-primary">On Leave</span>
+                {% elif not row.record %}
+                    <span class="badge bg-light text-dark">Absent</span>
+                {% elif row.record.is_late %}
+                    <span class="badge bg-warning text-dark">Late</span>
+                {% elif row.record.clock_out %}
+                    <span class="badge bg-success-subtle text-success">Complete</span>
+                {% else %}
+                    <span class="badge bg-info-subtle text-info">Working</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
 </div>
 {% endblock %}

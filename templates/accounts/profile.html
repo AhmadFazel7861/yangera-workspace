@@ -2,36 +2,44 @@
 {% block title %}Edit Profile - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="container py-5">
+<div class="container py-4 py-md-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card p-4 text-center">
-                <img src="{{ profile_user.profile.avatar_url }}" alt="Avatar"
-                     class="rounded-circle mx-auto mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+        <div class="col-12 col-md-6">
+            <div class="profile-card">
+                <div class="profile-cover"></div>
 
-                <h4 class="mb-0">{{ profile_user.get_full_name|default:profile_user.username }}</h4>
-                <p class="text-muted mb-2">{{ profile_user.get_role_display }}</p>
+                <div class="profile-card-body">
+                    <img src="{{ profile_user.profile.avatar_url }}" alt="Avatar" class="profile-avatar">
 
-                {% if profile_user.profile.job_title %}
-                    <p class="mb-1"><strong>{{ profile_user.profile.job_title }}</strong>
-                        {% if profile_user.profile.department %} — {{ profile_user.profile.department }}{% endif %}
-                    </p>
-                {% endif %}
+                    <h4 class="mb-0 mt-2">{{ profile_user.get_full_name|default:profile_user.username }}</h4>
+                    <span class="profile-role-badge">{{ profile_user.get_role_display }}</span>
 
-                {% if profile_user.profile.bio %}
-                    <p class="text-muted mt-2">{{ profile_user.profile.bio }}</p>
-                {% endif %}
-
-                <hr>
-
-                <div class="text-start small">
-                    <p><i class="fa-solid fa-envelope me-2 text-muted"></i>{{ profile_user.email }}</p>
-                    {% if profile_user.phone_number %}
-                        <p><i class="fa-solid fa-phone me-2 text-muted"></i>{{ profile_user.phone_number }}</p>
+                    {% if profile_user.profile.job_title %}
+                        <p class="profile-job-title">
+                            {{ profile_user.profile.job_title }}
+                            {% if profile_user.profile.department %} <span class="profile-dept">· {{ profile_user.profile.department }}</span>{% endif %}
+                        </p>
                     {% endif %}
-                </div>
 
-                <a href="{% url 'profile_edit' %}" class="btn btn-primary mt-2">Edit Profile</a>
+                    {% if profile_user.profile.bio %}
+                        <p class="profile-bio">{{ profile_user.profile.bio }}</p>
+                    {% endif %}
+
+                    <div class="profile-contact-list">
+                        <div class="profile-contact-row">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>{{ profile_user.email }}</span>
+                        </div>
+                        {% if profile_user.phone_number %}
+                            <div class="profile-contact-row">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>{{ profile_user.phone_number }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'profile_edit' %}" class="btn btn-primary w-100 mt-3">Edit Profile</a>
+                </div>
             </div>
         </div>
     </div>

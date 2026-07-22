@@ -7,8 +7,11 @@
     <p class="text-muted">Here's what's happening in your workspace today.</p>
 </div>
 
-<div class="card p-3 mb-4 d-flex flex-row justify-content-between align-items-center">
-    <div>
+<div class="dashboard-attendance-card mb-4">
+    <div class="dashboard-attendance-icon">
+        <i class="fa-solid fa-clock"></i>
+    </div>
+    <div class="dashboard-attendance-info">
         <div class="text-muted small">Today's Attendance</div>
 
         {% if today_attendance and today_attendance.clock_in %}
@@ -30,23 +33,21 @@
         {% endif %}
     </div>
 
-    <div>
+    <div class="dashboard-attendance-action">
         {% if not today_attendance or not today_attendance.clock_in %}
-            <form method="post" action="{% url 'clock_in' %}" class="d-inline">
+            <form method="post" action="{% url 'clock_in' %}">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-success">
                     <i class="fa-solid fa-right-to-bracket me-2"></i>Clock In
                 </button>
             </form>
-
         {% elif not today_attendance.clock_out %}
-            <form method="post" action="{% url 'clock_out' %}" class="d-inline">
+            <form method="post" action="{% url 'clock_out' %}">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-outline-danger">
                     <i class="fa-solid fa-right-from-bracket me-2"></i>Clock Out
                 </button>
             </form>
-
         {% else %}
             <span class="badge bg-success-subtle text-success">Day Complete</span>
         {% endif %}
@@ -54,7 +55,7 @@
 </div>
 
 {% if show_report_reminder %}
-    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span>
             <i class="fa-solid fa-triangle-exclamation me-2"></i>
             You haven't submitted today's daily report yet.
@@ -65,73 +66,62 @@
     </div>
 {% endif %}
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <a href="{% url 'task_list' %}" class="text-decoration-none">
-            <div class="card p-3">
-                <div class="text-muted small">My Tasks</div>
-                <div class="fs-3 fw-semibold">{{ my_tasks_count }}</div>
-                <div class="text-muted small">Open tasks</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-3">
-    <a href="{% url 'project_list' %}" class="text-decoration-none">
-        <div class="card p-3">
-            <div class="text-muted small">Active Projects</div>
-            <div class="fs-3 fw-semibold">{{ active_projects_count }}</div>
-            <div class="text-muted small">In progress</div>
-        </div>
+<div class="dashboard-stat-grid mb-4">
+    <a href="{% url 'task_list' %}" class="dashboard-stat-card">
+        <div class="dashboard-stat-icon dashboard-stat-icon-tasks"><i class="fa-solid fa-list-check"></i></div>
+        <div class="dashboard-stat-number">{{ my_tasks_count }}</div>
+        <div class="dashboard-stat-label">My Tasks</div>
+        <div class="dashboard-stat-sub">Open tasks</div>
     </a>
-</div>
-    <div class="col-md-3">
-        <a href="{% url 'chat_inbox' %}" class="text-decoration-none">
-            <div class="card p-3">
-                <div class="text-muted small">Unread Messages</div>
-                <div class="fs-3 fw-semibold">{{ unread_messages_count }}</div>
-                <div class="text-muted small">Across chats</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-3">
-        <a href="{% url 'my_leave' %}" class="text-decoration-none">
-            <div class="card p-3">
-                <div class="text-muted small">Leave Balance</div>
-                <div class="fs-3 fw-semibold">{{ total_leave_remaining }}</div>
-                <div class="text-muted small">Days remaining</div>
-            </div>
-        </a>
-    </div>
+    <a href="{% url 'project_list' %}" class="dashboard-stat-card">
+        <div class="dashboard-stat-icon dashboard-stat-icon-projects"><i class="fa-solid fa-diagram-project"></i></div>
+        <div class="dashboard-stat-number">{{ active_projects_count }}</div>
+        <div class="dashboard-stat-label">Active Projects</div>
+        <div class="dashboard-stat-sub">In progress</div>
+    </a>
+    <a href="{% url 'chat_inbox' %}" class="dashboard-stat-card">
+        <div class="dashboard-stat-icon dashboard-stat-icon-messages"><i class="fa-solid fa-comment-dots"></i></div>
+        <div class="dashboard-stat-number">{{ unread_messages_count }}</div>
+        <div class="dashboard-stat-label">Unread Messages</div>
+        <div class="dashboard-stat-sub">Across chats</div>
+    </a>
+    <a href="{% url 'my_leave' %}" class="dashboard-stat-card">
+        <div class="dashboard-stat-icon dashboard-stat-icon-leave"><i class="fa-solid fa-umbrella-beach"></i></div>
+        <div class="dashboard-stat-number">{{ total_leave_remaining }}</div>
+        <div class="dashboard-stat-label">Leave Balance</div>
+        <div class="dashboard-stat-sub">Days remaining</div>
+    </a>
 </div>
 
 {% if show_management_widgets %}
 <div class="card p-3 mb-4">
     <h6 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Management Overview</h6>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <a href="{% url 'team_attendance_today' %}" class="text-decoration-none">
-                <div class="text-muted small">Clocked In Today</div>
-                <div class="fs-5 fw-semibold">{{ management_summary.clocked_in_today }} / {{ management_summary.total_active_employees }}</div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a href="{% url 'approval_queue' %}" class="text-decoration-none">
-                <div class="text-muted small">Pending Leave Requests</div>
-                <div class="fs-5 fw-semibold {% if management_summary.pending_leave_requests %}text-warning{% endif %}">{{ management_summary.pending_leave_requests }}</div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a href="{% url 'team_workload' %}" class="text-decoration-none">
-                <div class="text-muted small">Team Workload</div>
-                <div class="fs-5 fw-semibold">View breakdown →</div>
-            </a>
-        </div>
+    <div class="dashboard-mgmt-grid">
+        <a href="{% url 'team_attendance_today' %}" class="dashboard-mgmt-item">
+            <div class="text-muted small">Clocked In Today</div>
+            <div class="fs-5 fw-semibold">{{ management_summary.clocked_in_today }} / {{ management_summary.total_active_employees }}</div>
+        </a>
+        <a href="{% url 'approval_queue' %}" class="dashboard-mgmt-item">
+            <div class="text-muted small">Pending Leave Requests</div>
+            <div class="fs-5 fw-semibold {% if management_summary.pending_leave_requests %}text-warning{% endif %}">{{ management_summary.pending_leave_requests }}</div>
+        </a>
+        <a href="{% url 'team_workload' %}" class="dashboard-mgmt-item">
+            <div class="text-muted small">Team Workload</div>
+            <div class="fs-5 fw-semibold">View breakdown →</div>
+        </a>
     </div>
 </div>
 {% endif %}
 
 <div class="card p-3">
-    <h6 class="mb-3"><i class="fa-solid fa-bullhorn me-2 text-primary"></i>Company Announcements</h6>
-    <p class="text-muted small mb-0">No announcements yet. This section will connect to the Company Wiki/Announcements feature later in the build.</p>
+    <h6 class="mb-3"><i class="fa-solid fa-bullhorn me-2 text-primary"></i>Recent from Knowledge Base</h6>
+    {% for article in recent_articles %}
+        <a href="{% url 'article_detail' article.slug %}" class="dashboard-article-row {% if not forloop.last %}border-bottom{% endif %}">
+            <div class="small fw-semibold">{{ article.title }}</div>
+            <div class="text-muted small">{{ article.category.name|default:"Uncategorized" }} — {{ article.updated_at|timesince }} ago</div>
+        </a>
+    {% empty %}
+        <p class="text-muted small mb-0">No knowledge base articles yet. <a href="{% url 'article_list' %}">Create one</a> to see it here.</p>
+    {% endfor %}
 </div>
 {% endblock %}

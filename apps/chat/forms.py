@@ -7,6 +7,7 @@ from .models import Message
 
 class MessageForm(forms.ModelForm):
     attachment_file = forms.FileField(required=False, widget=forms.FileInput(attrs={"class": "d-none", "id": "chat-file-input"}))
+    reply_to_id = forms.IntegerField(required=False, widget=forms.HiddenInput(attrs={"id": "reply-to-id-input"}))
 
     class Meta:
         model = Message

@@ -1,18 +1,23 @@
 {% extends "app_base.html" %}
+{% load static %}
 {% block title %}Chat - Yangera Workspace{% endblock %}
 
 {% block page_content %}
 <div class="chat-layout">
     <div class="chat-sidebar">
-        <div class="chat-sidebar-header d-flex justify-content-between align-items-center">
+        <div class="chat-sidebar-header chat-sidebar-header-inbox">
             <h6 class="mb-0">Messages</h6>
-            <a href="{% url 'group_create' %}" class="btn btn-sm btn-outline-primary" title="New Group"><i class="fa-solid fa-users"></i></a>
+            <a href="{% url 'group_create' %}" class="chat-new-group-btn" title="New Group"><i class="fa-solid fa-users"></i></a>
         </div>
         {% include "chat/_conversation_list.html" %}
     </div>
     <div class="chat-empty-state">
-        <i class="fa-regular fa-comments fa-3x mb-3 text-muted"></i>
-        <p class="text-muted">Select a conversation to start chatting</p>
+        <div class="chat-empty-icon"><i class="fa-regular fa-comments"></i></div>
+        <p class="text-muted mb-0">Select a conversation to start chatting</p>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/chat.js' %}"></script>
 {% endblock %}

@@ -30,22 +30,22 @@ class SignalingConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         await self.accept()
 
-        # Tell the NEWCOMER who's already here, so they can initiate
-        # connections to each existing participant proactively.
+        avatar_url = await self._get_avatar_url()
+        display_name = self.user.get_full_name() or self.user.username
+
         existing_users = _room_participants.get(self.room_id, [])
         await self.send(text_data=json.dumps({
             "type": "existing_participants",
             "participants": existing_users,
         }))
 
-        # Register ourselves as now present in this room.
         _room_participants.setdefault(self.room_id, [])
         _room_participants[self.room_id].append({
             "user_id": self.user.id,
-            "username": self.user.get_full_name() or self.user.username,
+            "username": display_name,
+            "avatar_url": avatar_url,
         })
 
-        # Tell everyone else a new participant joined (unchanged from before).
         await self.channel_layer.group_send(
             self.room_group_name,
             {
@@ -53,7 +53,8 @@ class SignalingConsumer(AsyncWebsocketConsumer):
                 "message": {
                     "type": "user_joined",
                     "user_id": self.user.id,
-                    "username": self.user.get_full_name() or self.user.username,
+                    "username": display_name,
+                    "avatar_url": avatar_url,
                 },
             },
         )
@@ -65,6 +66,11 @@ class SignalingConsumer(AsyncWebsocketConsumer):
             return meeting.is_participant(self.user)
         except Meeting.DoesNotExist:
             return False
+
+    @database_sync_to_async
+    def _get_avatar_url(self):
+        url = self.user.profile.avatar_url
+        return url() if callable(url) else url
 
     async def disconnect(self, close_code):
         if hasattr(self, "room_group_name"):
@@ -96,5 +102,11 @@ class SignalingConsumer(AsyncWebsocketConsumer):
     async def signal_message(self, event):
         message = event["message"]
         if message.get("sender_id") == self.user.id:
+            return
+        # Only deliver targeted messages (offer/answer/ice_candidate) to their
+        # intended recipient. Untargeted messages (user_joined, user_left,
+        # mic_state, camera_state) broadcast to everyone else in the room.
+        target_id = message.get("target_id")
+        if target_id is not None and target_id != self.user.id:
             return
         await self.send(text_data=json.dumps(message))

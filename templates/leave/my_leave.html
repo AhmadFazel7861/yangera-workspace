@@ -21,8 +21,9 @@
     {% endfor %}
 </div>
 
-<div class="card p-0">
-    <table class="table mb-0 align-middle">
+<div class="card p-0 d-none d-md-block">
+    <div class="table-responsive-wrapper">
+<table class="table mb-0 align-middle">
         <thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th></th></tr></thead>
         <tbody>
             {% for req in requests %}
@@ -50,5 +51,34 @@
             {% endfor %}
         </tbody>
     </table>
+</div>
+</div>
+
+<div class="leave-card-list d-md-none">
+    {% for req in requests %}
+        <div class="leave-card leave-card-{{ req.status|lower }}">
+            <div class="leave-card-top">
+                <div class="leave-card-type"><i class="fa-solid fa-umbrella-beach"></i>{{ req.leave_type.name }}</div>
+                <span class="badge
+                    {% if req.status == 'APPROVED' %}bg-success-subtle text-success
+                    {% elif req.status == 'REJECTED' %}bg-danger-subtle text-danger
+                    {% elif req.status == 'CANCELLED' %}bg-light text-dark
+                    {% else %}bg-warning-subtle text-warning{% endif %}">
+                    {{ req.get_status_display }}
+                </span>
+            </div>
+            <div class="leave-card-dates">
+                <i class="fa-regular fa-calendar me-1"></i>{{ req.start_date|date:"M d" }} – {{ req.end_date|date:"M d, Y" }}
+            </div>
+            <div class="leave-card-bottom">
+                <div class="leave-card-days">{{ req.day_count }} day{{ req.day_count|pluralize }}</div>
+                {% if req.status == "PENDING" %}
+                    <a href="{% url 'cancel_leave_request' req.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this request?');"><i class="fa-solid fa-xmark me-1"></i>Cancel</a>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="card p-4 text-center text-muted small">No leave requests yet.</div>
+    {% endfor %}
 </div>
 {% endblock %}

@@ -4,10 +4,11 @@ from django.utils import timezone
 
 from apps.attendance.models import AttendanceRecord
 from apps.chat.models import Conversation, GroupChatMembership
-from apps.leave.models import LeaveBalance, LeaveRequest
+from apps.leave.models import LeaveBalance
 from apps.projects.models import Project
 from apps.reports.models import DailyReport
 from apps.tasks.models import Task
+from apps.wiki.models import Article
 
 
 @login_required
@@ -41,6 +42,7 @@ def dashboard_home(request):
     management_summary = None
     if show_management_widgets:
         from apps.accounts.models import CustomUser
+        from apps.leave.models import LeaveRequest
         active_employee_count = CustomUser.objects.filter(is_active_employee=True).count()
         clocked_in_today_count = AttendanceRecord.objects.filter(date=today, clock_in__isnull=False).count()
         pending_leave_count = LeaveRequest.objects.filter(status=LeaveRequest.Status.PENDING).count()
@@ -51,6 +53,8 @@ def dashboard_home(request):
             "pending_leave_requests": pending_leave_count,
         }
 
+    recent_articles = Article.objects.filter(is_published=True).select_related("category")[:3]
+
     context = {
         "show_management_widgets": show_management_widgets,
         "my_tasks_count": my_tasks_count,
@@ -60,5 +64,6 @@ def dashboard_home(request):
         "total_leave_remaining": total_leave_remaining,
         "show_report_reminder": show_report_reminder,
         "management_summary": management_summary,
+        "recent_articles": recent_articles,
     }
     return render(request, "dashboard/home.html", context)

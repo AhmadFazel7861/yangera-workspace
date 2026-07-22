@@ -1,0 +1,33 @@
+{% if notifications %}
+    {% for note in notifications %}
+        <a href="{% url 'notification_redirect' note.id %}" class="notif-item {% if not note.is_read %}unread{% endif %}">
+            <div class="notif-icon">
+                {% if note.category == "TASK" %}
+                    <i class="fa-solid fa-list-check"></i>
+                {% elif note.category == "CHAT" %}
+                    <i class="fa-solid fa-comment"></i>
+                {% elif note.category == "PROJECT" %}
+                    <i class="fa-solid fa-diagram-project"></i>
+                {% elif note.category == "ATTENDANCE" %}
+                    <i class="fa-solid fa-clock"></i>
+                {% elif note.category == "LEAVE" %}
+                    <i class="fa-solid fa-calendar-days"></i>
+                {% elif note.category == "ANNOUNCEMENT" %}
+                    <i class="fa-solid fa-bullhorn"></i>
+                {% else %}
+                    <i class="fa-solid fa-bell"></i>
+                {% endif %}
+            </div>
+            <div class="notif-body">
+                <div class="notif-title">{{ note.title }}</div>
+                {% if note.message %}<div class="notif-message">{{ note.message }}</div>{% endif %}
+                <div class="notif-time">{{ note.created_at|timesince }} ago</div>
+            </div>
+        </a>
+    {% endfor %}
+{% else %}
+    <div class="notif-empty">
+        <i class="fa-regular fa-bell-slash mb-2"></i>
+        <p class="mb-0">No notifications yet</p>
+    </div>
+{% endif %}

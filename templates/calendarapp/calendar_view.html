@@ -23,7 +23,7 @@
 </div>
 
 <div class="card p-3 mb-3">
-    <div class="d-flex gap-3 small">
+    <div class="d-flex gap-3 small flex-wrap">
         <span><span class="calendar-dot task"></span> Task Due</span>
         <span><span class="calendar-dot leave"></span> Leave</span>
         <span><span class="calendar-dot project"></span> Project</span>
@@ -35,14 +35,16 @@
     <div class="calendar-weekdays">
         <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
     </div>
-    <div class="calendar-grid">
+    <div class="calendar-grid" id="calendar-grid">
         {% for day_num in month_days %}
             {% if day_num == 0 %}
                 <div class="calendar-cell calendar-cell-empty"></div>
             {% else %}
-                <div class="calendar-cell {% if day_num == today.day and month == today.month and year == today.year %}calendar-cell-today{% endif %}">
+                {% with day_events=events_by_day|get_item:day_num %}
+                <div class="calendar-cell {% if day_num == today.day and month == today.month and year == today.year %}calendar-cell-today{% endif %}{% if day_events %} calendar-cell-has-events{% endif %}" data-day-cell>
                     <div class="calendar-cell-number">{{ day_num }}</div>
-                    {% with day_events=events_by_day|get_item:day_num %}
+
+                    <div class="calendar-events-desktop">
                         {% for evt in day_events %}
                             {% if evt.url %}
                                 <a href="{{ evt.url }}" class="calendar-event calendar-event-{{ evt.type }}">{{ evt.label|truncatechars:22 }}</a>
@@ -50,10 +52,45 @@
                                 <div class="calendar-event calendar-event-{{ evt.type }}">{{ evt.label|truncatechars:22 }}</div>
                             {% endif %}
                         {% endfor %}
-                    {% endwith %}
+                    </div>
+
+                    {% if day_events %}
+                        <div class="calendar-mobile-dots">
+                            {% for evt in day_events %}
+                                <span class="calendar-dot {{ evt.type }}"></span>
+                            {% endfor %}
+                        </div>
+                        <div class="calendar-events-mobile">
+                            {% for evt in day_events %}
+                                {% if evt.url %}
+                                    <a href="{{ evt.url }}" class="calendar-event calendar-event-{{ evt.type }}">{{ evt.label }}</a>
+                                {% else %}
+                                    <div class="calendar-event calendar-event-{{ evt.type }}">{{ evt.label }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                 </div>
+                {% endwith %}
             {% endif %}
         {% endfor %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-day-cell].calendar-cell-has-events").forEach(function (cell) {
+        cell.addEventListener("click", function (e) {
+            if (window.innerWidth > 768) return; // desktop already shows events inline
+            if (e.target.closest("a")) return; // let event links navigate normally
+            document.querySelectorAll("[data-day-cell].expanded").forEach(function (other) {
+                if (other !== cell) other.classList.remove("expanded");
+            });
+            cell.classList.toggle("expanded");
+        });
+    });
+});
+</script>
 {% endblock %}

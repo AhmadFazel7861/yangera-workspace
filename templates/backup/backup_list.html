@@ -15,6 +15,7 @@
 <p class="text-muted small">Backups older than 14 days are automatically deleted. Database backups (.sql) and media backups (.zip) are created together each run.</p>
 
 <div class="card p-0">
+    <div class="table-responsive-wrapper">
     <table class="table mb-0 align-middle">
         <thead><tr><th>File</th><th>Size</th><th>Created</th><th></th></tr></thead>
         <tbody>
@@ -39,5 +40,6 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 </div>
 {% endblock %}

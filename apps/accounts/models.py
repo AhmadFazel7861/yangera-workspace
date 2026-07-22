@@ -16,6 +16,7 @@ class CustomUser(AbstractUser):
         ADMIN = "ADMIN", "Admin / HR"
         MANAGER = "MANAGER", "Manager"
         EMPLOYEE = "EMPLOYEE", "Employee"
+        INTERN = "INTERN", "Intern"
 
     role = models.CharField(
         max_length=20,
@@ -53,6 +54,10 @@ class CustomUser(AbstractUser):
     @property
     def is_employee(self):
         return self.role == self.Role.EMPLOYEE
+
+    @property
+    def is_intern(self):
+        return self.role == self.Role.INTERN
 
 
 def avatar_upload_path(instance, filename):

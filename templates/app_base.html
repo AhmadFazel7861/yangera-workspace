@@ -154,14 +154,18 @@
             {% endif %}
         </ul>
     </nav>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
     <div class="app-main">
     <header class="app-topbar">
-
-        <form method="get" action="{% url 'search_results' %}" class="topbar-search me-3">
-            <i class="fa-solid fa-search"></i>
-            <input type="text" name="q" placeholder="Search workspace..." value="{{ request.GET.q }}">
-        </form>
+            <button id="mobile-menu-toggle" class="mobile-menu-btn me-2">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <form method="get" action="{% url 'search_results' %}" class="topbar-search me-3">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" name="q" placeholder="Search workspace..." value="{{ request.GET.q }}">
+            </form>
+            <a href="{% url 'search_results' %}" class="mobile-search-btn me-2"><i class="fa-solid fa-search"></i></a>
 
         <div class="topbar-spacer"></div>
 
@@ -172,11 +176,9 @@
 
         <div class="dropdown me-2">
                 <button class="theme-toggle-btn position-relative" type="button" id="notif-bell-btn"
-                    data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" data-initial-count="{{ unread_notifications_count }}">
                     <i class="fa-solid fa-bell"></i>
-                    {% if unread_notifications_count > 0 %}
-                    <span class="notif-badge">{{ unread_notifications_count }}</span>
-                    {% endif %}
+                    <span class="notif-badge {% if unread_notifications_count <= 0 %}d-none{% endif %}" id="notif-badge-count">{{ unread_notifications_count }}</span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu" id="notif-dropdown-menu">
                     <div class="notif-dropdown-header d-flex justify-content-between align-items-center">
@@ -189,13 +191,12 @@
                 </div>
             </div>
             <button id="theme-toggle-btn" class="theme-toggle-btn me-2" title="Toggle dark mode">
-                <button id="theme-toggle-btn" class="theme-toggle-btn me-2" title="Toggle dark mode">
-                    {% if user.profile.theme_preference == "DARK" %}
-                    <i class="fa-solid fa-sun"></i>
-                    {% else %}
-                    <i class="fa-solid fa-moon"></i>
-                    {% endif %}
-                </button>
+                {% if user.profile.theme_preference == "DARK" %}
+                <i class="fa-solid fa-sun"></i>
+                {% else %}
+                <i class="fa-solid fa-moon"></i>
+                {% endif %}
+            </button>
                 <div class="topbar-user dropdown">
                     <button class="btn dropdown-toggle d-flex align-items-center gap-2" type="button"
                         data-bs-toggle="dropdown">
@@ -208,8 +209,15 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i
-                                    class="fa-solid fa-right-from-bracket me-2"></i>Log Out</a></li>
+                        <li>
+                        <form method="post" action="{% url 'logout' %}" class="px-3">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="dropdown-item text-danger px-0 border-0 bg-transparent w-100 text-start">
+                                <i class="fa-solid fa-right-from-bracket me-2"></i>Log Out
+                            </button>
+                        </form>
+                    </li>
                     </ul>
                 </div>
         </header>
@@ -219,6 +227,7 @@
         </main>
     </div>
 </div>
+<script src="{% static 'js/mobile-menu.js' %}"></script>
 {% endblock %}
 
 {% block extra_scripts %}

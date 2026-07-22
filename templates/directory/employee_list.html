@@ -2,17 +2,20 @@
 {% block title %}Employee Directory - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="directory-header mb-4">
     <h4 class="mb-0">Employee Directory</h4>
-    <a href="{% url 'employee_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Add Employee</a>
+    <a href="{% url 'employee_create' %}" class="btn btn-primary directory-add-btn"><i class="fa-solid fa-plus me-2"></i>Add Employee</a>
 </div>
 
 <div class="card p-3 mb-3">
-    <form method="get" class="row g-2">
-        <div class="col-md-6">
-            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by name, username, or email">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-12 col-md-6">
+            <div class="directory-search-wrap">
+                <i class="fa-solid fa-magnifying-glass directory-search-icon"></i>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control directory-search-input" placeholder="Search by name, username, or email">
+            </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-8 col-md-4">
             <select name="role" class="form-select">
                 <option value="">All Roles</option>
                 {% for value, label in role_choices %}
@@ -20,13 +23,14 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-outline-secondary w-100">Filter</button>
+        <div class="col-4 col-md-2">
+            <button type="submit" class="btn btn-outline-secondary w-100"><i class="fa-solid fa-filter d-md-none"></i><span class="d-none d-md-inline">Filter</span></button>
         </div>
     </form>
 </div>
 
-<div class="card p-0">
+<div class="card p-0 d-none d-md-block">
+    <div class="table-responsive-wrapper">
     <table class="table mb-0 align-middle">
         <thead>
             <tr>
@@ -63,5 +67,31 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
+</div>
+
+<div class="employee-card-list d-md-none">
+    {% for employee in employees %}
+        <a href="{% url 'employee_detail' employee.id %}" class="employee-card">
+            <img src="{{ employee.profile.avatar_url }}" loading="lazy" class="employee-card-avatar">
+            <div class="employee-card-info">
+                <div class="employee-card-name">{{ employee.get_full_name|default:employee.username }}</div>
+                <div class="employee-card-meta">
+                    <span class="badge bg-light text-dark">{{ employee.get_role_display }}</span>
+                    {% if employee.profile.department %}<span class="employee-card-dept">{{ employee.profile.department }}</span>{% endif %}
+                </div>
+            </div>
+            <div class="employee-card-status">
+                {% if employee.is_active_employee %}
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger-subtle text-danger">Inactive</span>
+                {% endif %}
+                <i class="fa-solid fa-chevron-right employee-card-chevron"></i>
+            </div>
+        </a>
+    {% empty %}
+        <div class="card p-4 text-center text-muted small">No employees found.</div>
+    {% endfor %}
 </div>
 {% endblock %}

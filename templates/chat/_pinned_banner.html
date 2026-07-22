@@ -1,0 +1,9 @@
+{% if pinned %}
+<div class="pinned-banner">
+    <i class="fa-solid fa-thumbtack pinned-icon"></i>
+    <div class="pinned-text">{{ pinned.body|truncatechars:80|default:"📎 Attachment" }}</div>
+    <button type="button" class="pinned-unpin-btn" data-message-id="{{ pinned.id }}" data-scope="{{ scope }}" title="Unpin">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
+{% endif %}

@@ -1,0 +1,13 @@
+{% load chat_extras %}
+{% for conversation in conversations %}
+    {% with other=conversation|other_participant:request.user %}
+    <button type="button" class="dropdown-item forward-target-option" data-target-type="conversation" data-target-id="{{ conversation.id }}">
+        {{ other.get_full_name|default:other.username }}
+    </button>
+    {% endwith %}
+{% endfor %}
+{% for group in groups %}
+    <button type="button" class="dropdown-item forward-target-option" data-target-type="group" data-target-id="{{ group.id }}">
+        <i class="fa-solid fa-users me-1"></i>{{ group.name }}
+    </button>
+{% endfor %}

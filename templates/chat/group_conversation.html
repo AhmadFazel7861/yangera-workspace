@@ -3,7 +3,7 @@
 {% block title %}{{ group.name }} - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="chat-layout">
+<div class="chat-layout conversation-active">
     <div class="chat-sidebar">
         <div class="chat-sidebar-header">
             <h6 class="mb-0">Messages</h6>
@@ -13,7 +13,12 @@
 
     <div class="chat-thread">
         <div class="chat-thread-header">
-            <div class="chat-group-icon"><i class="fa-solid fa-users"></i></div>
+            <a href="{% url 'chat_inbox' %}" class="chat-back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            {% if group.avatar_url %}
+                <img src="{{ group.avatar_url }}" class="chat-conv-avatar">
+            {% else %}
+                <div class="chat-group-icon"><i class="fa-solid fa-users"></i></div>
+            {% endif %}
             <div class="flex-grow-1">
                 <div class="chat-conv-name">{{ group.name }}</div>
                 <div class="chat-conv-preview text-muted">{{ group.member_count }} members</div>
@@ -21,12 +26,28 @@
             <a href="{% url 'group_members' group.id %}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-gear"></i></a>
         </div>
 
+        <div id="pinned-banner-container"></div>
         <div id="chat-messages" class="chat-messages" data-group-id="{{ group.id }}" data-current-user-id="{{ request.user.id }}" data-mode="group">
             {% include "chat/_group_messages.html" with messages_list=messages_list %}
         </div>
 
+        <div id="typing-indicator" class="typing-indicator group-typing-indicator d-none">
+            <div id="typing-avatars" class="typing-avatars"></div>
+            <span id="typing-text"></span>
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+        </div>
+
+        <div id="reply-preview-bar" class="reply-preview-bar d-none">
+            <div class="reply-preview-content">
+                <div class="reply-preview-sender" id="reply-preview-sender"></div>
+                <div class="reply-preview-text" id="reply-preview-text"></div>
+            </div>
+            <button type="button" id="reply-preview-cancel" class="reply-preview-cancel"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <form id="chat-send-form" method="post" class="chat-send-form" enctype="multipart/form-data">
             {% csrf_token %}
+            {{ form.reply_to_id }}
             <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('chat-file-input').click()">
                 <i class="fa-solid fa-paperclip"></i>
             </button>

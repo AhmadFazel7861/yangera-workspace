@@ -3,24 +3,91 @@
 {% block title %}{{ meeting.title }} - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="meeting-room" data-room-id="{{ meeting.room_id }}" data-user-id="{{ request.user.id }}" data-username="{{ request.user.get_full_name|default:request.user.username }}">
+<div class="meeting-room" data-room-id="{{ meeting.room_id }}" data-user-id="{{ request.user.id }}" data-username="{{ request.user.get_full_name|default:request.user.username }}" data-avatar-url="{{ request.user.profile.avatar_url }}">
     <div class="meeting-header">
         <h5 class="mb-0">{{ meeting.title }}</h5>
-        <button id="leave-meeting-btn" class="btn btn-danger btn-sm"><i class="fa-solid fa-phone-slash me-1"></i>Leave</button>
-    </div>
-
-    <div id="video-grid" class="video-grid">
-        <div class="video-tile" id="local-video-tile">
-            <video id="local-video" autoplay muted playsinline></video>
-            <div class="video-label">You</div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#inviteModal">
+                <i class="fa-solid fa-user-plus me-1"></i>Invite
+            </button>
+            <button id="leave-meeting-btn" class="btn btn-danger btn-sm"><i class="fa-solid fa-phone-slash me-1"></i>Leave</button>
         </div>
     </div>
 
+    <div id="video-grid" class="video-grid">
+        <div id="video-stage" class="video-stage">
+            <div class="video-tile local" id="local-video-tile">
+                <video id="local-video-raw" autoplay muted playsinline style="display:none;"></video>
+                <canvas id="local-canvas"></canvas>
+                <img class="video-avatar-overlay" id="local-avatar-overlay" alt="">
+                <div class="mic-off-badge"><i class="fa-solid fa-microphone-slash"></i></div>
+                <div class="video-label">You</div>
+            </div>
+        </div>
+        <div id="video-filmstrip" class="video-filmstrip"></div>
+    </div>
+
     <div class="meeting-controls">
-        <button id="toggle-mic-btn" class="btn btn-outline-secondary"><i class="fa-solid fa-microphone"></i></button>
-        <button id="toggle-camera-btn" class="btn btn-outline-secondary"><i class="fa-solid fa-video"></i></button>
+        <button id="toggle-mic-btn" class="btn btn-outline-secondary" title="Mute/unmute"><i class="fa-solid fa-microphone"></i></button>
+        <button id="toggle-camera-btn" class="btn btn-outline-secondary" title="Camera on/off"><i class="fa-solid fa-video"></i></button>
+        <button id="toggle-blur-btn" class="btn btn-outline-secondary" title="Background blur"><i class="fa-solid fa-image"></i></button>
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" title="Filters">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item filter-option" href="#" data-filter="none">None</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="grayscale">Grayscale</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="warm">Warm</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="cool">Cool</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="bright">Brighten</a></li>
+                <li><a class="dropdown-item filter-option" href="#" data-filter="contrast">High Contrast</a></li>
+            </ul>
+            <button id="toggle-screenshare-btn" class="btn btn-outline-secondary" title="Share screen">
+    <i class="fa-solid fa-desktop"></i>
+</button>
+        </div>
     </div>
 </div>
+
+<!-- Invite Modal -->
+<div class="modal fade" id="inviteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'meeting_invite' meeting.room_id %}">
+            {% csrf_token %}
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Invite people to this meeting</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% if available_to_invite %}
+                        <div style="max-height: 320px; overflow-y: auto;">
+                            {% for user in available_to_invite %}
+                                <div class="form-check py-1">
+                                    <input class="form-check-input" type="checkbox" name="invitees" value="{{ user.id }}" id="invitee-{{ user.id }}">
+                                    <label class="form-check-label" for="invitee-{{ user.id }}">
+                                        {{ user.get_full_name|default:user.username }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Everyone is already in this meeting.</p>
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" {% if not available_to_invite %}disabled{% endif %}>Send Invite</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
 {% endblock %}
 
 {% block extra_scripts %}

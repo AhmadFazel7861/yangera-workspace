@@ -3,7 +3,7 @@
 {% block title %}Chat with {{ other_user.get_full_name|default:other_user.username }} - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="chat-layout">
+<div class="chat-layout conversation-active">
     <div class="chat-sidebar">
         <div class="chat-sidebar-header">
             <h6 class="mb-0">Messages</h6>
@@ -13,19 +13,49 @@
 
     <div class="chat-thread">
         <div class="chat-thread-header">
+            <a href="{% url 'chat_inbox' %}" class="chat-back-btn"><i class="fa-solid fa-arrow-left"></i></a>
             <img src="{{ other_user.profile.avatar_url }}" class="chat-conv-avatar">
             <div>
                 <div class="chat-conv-name">{{ other_user.get_full_name|default:other_user.username }}</div>
                 <div class="chat-conv-preview text-muted">{{ other_user.get_role_display }}</div>
             </div>
+
+            <div class="dropdown ms-auto">
+                <button class="btn btn-sm btn-link text-muted" data-bs-toggle="dropdown">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <form method="post" action="{% url 'clear_conversation' conversation.id %}" onsubmit="return confirm('Clear all messages in this chat? This cannot be undone and removes them for both people.');">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item text-danger">Clear Chat</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+
         </div>
 
+        <div id="pinned-banner-container"></div>
         <div id="chat-messages" class="chat-messages" data-conversation-id="{{ conversation.id }}" data-current-user-id="{{ request.user.id }}">
             {% include "chat/_messages.html" with messages_list=messages_list %}
+        </div>
+        
+        <div id="typing-indicator" class="typing-indicator d-none">
+    <span class="typing-dots"><span></span><span></span><span></span></span> typing...
+</div>
+
+        <div id="reply-preview-bar" class="reply-preview-bar d-none">
+            <div class="reply-preview-content">
+                <div class="reply-preview-sender" id="reply-preview-sender"></div>
+                <div class="reply-preview-text" id="reply-preview-text"></div>
+            </div>
+            <button type="button" id="reply-preview-cancel" class="reply-preview-cancel"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <form id="chat-send-form" method="post" class="chat-send-form" enctype="multipart/form-data">
             {% csrf_token %}
+            {{ form.reply_to_id }}
             <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('chat-file-input').click()">
                 <i class="fa-solid fa-paperclip"></i>
             </button>

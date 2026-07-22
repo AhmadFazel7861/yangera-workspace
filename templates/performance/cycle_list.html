@@ -7,7 +7,8 @@
     <a href="{% url 'cycle_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>New Cycle</a>
 </div>
 
-<div class="card p-0">
+<div class="card p-0 d-none d-md-block">
+    <div class="table-responsive-wrapper">
     <table class="table mb-0 align-middle">
         <thead><tr><th>Name</th><th>Period</th><th>Status</th><th></th></tr></thead>
         <tbody>
@@ -33,5 +34,29 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
+</div>
+
+<div class="cycle-card-list d-md-none">
+    {% for cycle in cycles %}
+        <div class="cycle-card">
+            <div class="cycle-card-top">
+                <div class="cycle-card-name">{{ cycle.name }}</div>
+                {% if cycle.is_active %}
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                {% else %}
+                    <span class="badge bg-light text-dark">Closed</span>
+                {% endif %}
+            </div>
+            <div class="cycle-card-period">
+                <i class="fa-regular fa-calendar me-1"></i>{{ cycle.start_date|date:"M d, Y" }} – {{ cycle.end_date|date:"M d, Y" }}
+            </div>
+            {% if cycle.is_active %}
+                <a href="{% url 'review_create' cycle.id %}" class="btn btn-sm btn-outline-primary w-100 mt-2">Write Review</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="card p-4 text-center text-muted small">No review cycles yet.</div>
+    {% endfor %}
 </div>
 {% endblock %}

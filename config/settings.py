@@ -108,6 +108,7 @@ DATABASES = {
         "PASSWORD": config("DB_PASSWORD"),
         "HOST": config("DB_HOST", default="localhost"),
         "PORT": config("DB_PORT", default="5432"),
+        "CONN_MAX_AGE": config("DB_CONN_MAX_AGE", default=60, cast=int),
     }
 }
 CACHES = {
@@ -141,12 +142,15 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
-
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# NOTE: In production, add to the Nginx `location /static/` block:
+#   expires 30d;
+#   add_header Cache-Control "public, immutable";
+# This works safely because ManifestStaticFilesStorage (Phase 33) gives
+# every static file a content-hashed filename — so "cache forever" is
+# safe; any file change produces a new filename automatically.
 
 STORAGES = {
     "default": {
@@ -175,9 +179,20 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_SAMESITE = "Lax"
 
-# Enable these after HTTPS is live (Phase 39)
-SESSION_COOKIE_SECURE = False
-CSRF_COOKIE_SECURE = False
+# HTTPS / SSL settings — controlled by .env so they can be safely toggled
+# on only once a real domain + certificate exist (Phase 37/38 deployment).
+# Left False for local development; must be set True in production .env.
+USE_HTTPS = config("USE_HTTPS", default=False, cast=bool)
+
+SESSION_COOKIE_SECURE = USE_HTTPS
+CSRF_COOKIE_SECURE = USE_HTTPS
+SECURE_SSL_REDIRECT = USE_HTTPS
+
+if USE_HTTPS:
+    SECURE_HSTS_SECONDS = 31536000  # 1 year, standard for HSTS
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SESSION_COOKIE_AGE = 3600
 

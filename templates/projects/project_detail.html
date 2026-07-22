@@ -4,44 +4,39 @@
 {% block page_content %}
 <a href="{% url 'project_list' %}" class="text-decoration-none small text-muted mb-3 d-inline-block"><i class="fa-solid fa-arrow-left me-1"></i>Back to Projects</a>
 
-<div class="d-flex justify-content-between align-items-start mb-3">
+<div class="project-detail-header mb-3">
     <div>
         <h4 class="mb-1">{{ project.name }}</h4>
         <span class="badge bg-light text-dark">{{ project.get_status_display }}</span>
     </div>
-    <div class="d-flex gap-2">
-    <a href="{% url 'project_progress' project.id %}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-chart-pie me-1"></i>Progress</a>
-
-    <a href="{% url 'project_kanban' project.id %}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-table-columns me-1"></i>Board View</a>
-
-    <a href="{% url 'task_create' %}?project={{ project.id }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Task</a>
-
-    <a href="{% url 'project_update' project.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
-
-    <form method="post"
-          action="{% url 'project_delete' project.id %}"
-          class="d-inline"
-          onsubmit="return confirm('Delete this project? This cannot be undone.');">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-danger btn-sm">
-            Delete
-        </button>
-    </form>
-</div>
+    <div class="project-detail-actions">
+        <a href="{% url 'project_progress' project.id %}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-chart-pie me-1"></i>Progress</a>
+        <a href="{% url 'project_kanban' project.id %}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-table-columns me-1"></i>Board View</a>
+        <a href="{% url 'task_create' %}?project={{ project.id }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Task</a>
+        <a href="{% url 'project_update' project.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+        <form method="post"
+              action="{% url 'project_delete' project.id %}"
+              class="d-inline"
+              onsubmit="return confirm('Delete this project? This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+        </form>
+    </div>
 </div>
 
 <p class="text-muted mb-4">{{ project.description|default:"No description."|linebreaksbr }}</p>
 
 <div class="row g-3">
     <div class="col-md-8">
-        <div class="card p-0">
+        <div class="card p-0 d-none d-md-block">
+            <div class="table-responsive-wrapper">
             <table class="table mb-0 align-middle">
                 <thead><tr><th>Task</th><th>Assigned To</th><th>Status</th><th>Due</th></tr></thead>
                 <tbody>
                     {% for task in tasks %}
                         <tr>
                             <td><a href="{% url 'task_detail' task.id %}" class="text-decoration-none">{{ task.title }}</a></td>
-                            <td>{{ task.assigned_to.get_full_name|default:task.assigned_to.username|default:"—" }}</td>
+                            <td>{% firstof task.assigned_to.get_full_name task.assigned_to.username "—" %}</td>
                             <td><span class="badge bg-light text-dark">{{ task.get_status_display }}</span></td>
                             <td>{{ task.due_date|date:"M d"|default:"—" }}</td>
                         </tr>
@@ -50,6 +45,24 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
+        </div>
+
+        <div class="project-task-card-list d-md-none">
+            {% for task in tasks %}
+                <a href="{% url 'task_detail' task.id %}" class="project-task-card">
+                    <div class="project-task-card-info">
+                        <div class="project-task-card-title">{{ task.title }}</div>
+                        <div class="project-task-card-meta">
+                            <span>{% firstof task.assigned_to.get_full_name task.assigned_to.username "Unassigned" %}</span>
+                            {% if task.due_date %}<span>· Due {{ task.due_date|date:"M d" }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-dark">{{ task.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <div class="card p-4 text-center text-muted small">No tasks in this project yet.</div>
+            {% endfor %}
         </div>
     </div>
     <div class="col-md-4">

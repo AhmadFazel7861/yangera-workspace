@@ -4,7 +4,8 @@
 {% block page_content %}
 <h4 class="mb-3">Pending Leave Requests</h4>
 
-<div class="card p-0">
+<div class="card p-0 d-none d-md-block">
+    <div class="table-responsive-wrapper">
     <table class="table mb-0 align-middle">
         <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th></th></tr></thead>
         <tbody>
@@ -38,5 +39,40 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
+</div>
+
+<div class="leave-approval-card-list d-md-none">
+    {% for req in pending_requests %}
+        <div class="leave-approval-card">
+            <div class="leave-approval-top">
+                <img src="{{ req.employee.profile.avatar_url }}" class="leave-approval-avatar">
+                <div class="leave-approval-info">
+                    <div class="leave-approval-name">{{ req.employee.get_full_name|default:req.employee.username }}</div>
+                    <div class="leave-approval-type">{{ req.leave_type.name }} · {{ req.day_count }} day{{ req.day_count|pluralize }}</div>
+                </div>
+            </div>
+            <div class="leave-approval-dates">
+                <i class="fa-regular fa-calendar me-1"></i>{{ req.start_date|date:"M d" }} – {{ req.end_date|date:"M d, Y" }}
+            </div>
+            {% if req.reason %}
+                <div class="leave-approval-reason">{{ req.reason|truncatechars:80 }}</div>
+            {% endif %}
+            <div class="leave-approval-actions">
+                <form method="post" action="{% url 'review_leave_request' req.id %}" class="flex-grow-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn btn-sm btn-success w-100">Approve</button>
+                </form>
+                <form method="post" action="{% url 'review_leave_request' req.id %}" class="flex-grow-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Reject</button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card p-4 text-center text-muted small">No pending requests.</div>
+    {% endfor %}
 </div>
 {% endblock %}

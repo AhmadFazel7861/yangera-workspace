@@ -36,7 +36,8 @@
     {{ status_labels|json_script:"status-labels" }}
 {% else %}
     <div class="card p-0">
-        <table class="table mb-0 align-middle">
+        <div class="table-responsive-wrapper">
+<table class="table mb-0 align-middle">
             <thead><tr><th>Employee</th><th>Open Tasks</th><th>Overdue</th></tr></thead>
             <tbody>
                 {% for entry in workload %}
@@ -57,7 +58,8 @@
                 {% endfor %}
             </tbody>
         </table>
-    </div>
+</div>
+</div>
 {% endif %}
 {% endblock %}
 

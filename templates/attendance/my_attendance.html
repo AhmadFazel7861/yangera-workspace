@@ -3,9 +3,9 @@
 {% block title %}My Attendance - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="attendance-header mb-3">
     <h4 class="mb-0">My Attendance</h4>
-    <div class="d-flex gap-2">
+    <div class="attendance-nav">
         {% if month == 1 %}
             <a href="?year={{ year|add:'-1' }}&month=12" class="btn btn-outline-secondary btn-sm">&laquo; Prev</a>
         {% else %}
@@ -36,18 +36,26 @@
 </div>
 
 <div class="card p-3">
+    <div class="attendance-legend">
+        <span><span class="attendance-legend-dot late"></span> Late</span>
+        <span><span class="attendance-legend-dot complete"></span> Complete</span>
+        <span><span class="attendance-legend-dot in-progress"></span> In Progress</span>
+    </div>
     <div class="attendance-calendar">
         {% for day_num in month_days %}
             {% if day_num == 0 %}
                 <div class="attendance-day attendance-day-empty"></div>
             {% else %}
                 {% with record=records_by_day|get_item:day_num %}
-                    <div class="attendance-day">
+                    <div class="attendance-day {% if record %}attendance-day-has-record{% endif %}" data-day-cell>
                         <div class="attendance-day-number">{{ day_num }}</div>
                         {% if record %}
+                            {% with status=record.is_late|yesno:"late,complete,in-progress" %}
+                            <span class="attendance-mobile-dot {% if record.is_late %}late{% elif record.clock_out %}complete{% else %}in-progress{% endif %}"></span>
+                            {% endwith %}
                             <div class="attendance-day-status {% if record.is_late %}late{% elif record.clock_out %}complete{% else %}in-progress{% endif %}">
                                 {% if record.clock_in %}{{ record.clock_in|time:"H:i" }}{% endif %}
-                                {% if record.clock_out %} - {{ record.clock_out|time:"H:i" }}{% endif %}
+                                {% if record.clock_out %} – {{ record.clock_out|time:"H:i" }}{% endif %}
                             </div>
                         {% endif %}
                     </div>
@@ -56,4 +64,20 @@
         {% endfor %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-day-cell].attendance-day-has-record").forEach(function (cell) {
+        cell.addEventListener("click", function () {
+            if (window.innerWidth > 768) return;
+            document.querySelectorAll("[data-day-cell].expanded").forEach(function (other) {
+                if (other !== cell) other.classList.remove("expanded");
+            });
+            cell.classList.toggle("expanded");
+        });
+    });
+});
+</script>
 {% endblock %}

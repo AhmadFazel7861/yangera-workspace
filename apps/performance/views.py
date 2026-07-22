@@ -89,3 +89,32 @@ def review_detail(request, review_id):
 def my_reviews(request):
     reviews = PerformanceReview.objects.filter(employee=request.user).select_related("cycle", "reviewer")
     return render(request, "performance/my_reviews.html", {"reviews": reviews})
+
+from apps.accounts.constants import SUPER_ADMIN_ONLY
+
+
+@login_required
+@role_required(*SUPER_ADMIN_ONLY)
+def review_update(request, review_id):
+    review = get_object_or_404(PerformanceReview, id=review_id)
+
+    if request.method == "POST":
+        form = PerformanceReviewForm(request.POST, instance=review)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Review updated.")
+            return redirect("review_detail", review_id=review.id)
+    else:
+        form = PerformanceReviewForm(instance=review)
+
+    return render(request, "performance/review_form.html", {"form": form, "cycle": review.cycle, "mode": "edit"})
+
+
+@login_required
+@role_required(*SUPER_ADMIN_ONLY)
+def review_delete(request, review_id):
+    review = get_object_or_404(PerformanceReview, id=review_id)
+    employee_name = review.employee.get_full_name() or review.employee.username
+    review.delete()
+    messages.success(request, f"Review for {employee_name} deleted.")
+    return redirect("cycle_list")

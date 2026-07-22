@@ -1,19 +1,88 @@
 {% for message in messages_list %}
     <div class="chat-bubble-row {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}" data-message-id="{{ message.id }}">
-        <div class="chat-bubble">
-            {% if message.sender_id != request.user.id %}
-                <div class="chat-bubble-sender">{{ message.sender.get_full_name|default:message.sender.username }}</div>
+        {% if message.sender_id != request.user.id %}
+            <a href="{% url 'chat_start' message.sender_id %}" title="Message {{ message.sender.get_full_name|default:message.sender.username }}">
+                <img src="{{ message.sender.profile.avatar_url }}" class="chat-msg-avatar" loading="lazy">
+            </a>
+        {% endif %}
+        <div class="chat-bubble-wrapper">
+            <div class="chat-bubble{% if message.attachment and message.attachment.is_image %} chat-bubble-image{% endif %}{% if message.attachment and message.attachment.is_video %} chat-bubble-image chat-bubble-video{% endif %}" data-body="{{ message.body }}">
+                {% if message.is_deleted %}
+                    <em class="text-muted">This message was deleted</em>
+                {% else %}
+                    {% if message.sender_id != request.user.id %}
+                        <a href="{% url 'chat_start' message.sender_id %}" class="chat-bubble-sender-link">
+                            <div class="chat-bubble-sender">{{ message.sender.get_full_name|default:message.sender.username }}</div>
+                        </a>
+                    {% endif %}
+                    {% if message.forwarded_from %}
+                        <div class="chat-forwarded-label"><i class="fa-solid fa-share me-1"></i>Forwarded from {{ message.forwarded_from }}</div>
+                    {% endif %}
+                    {% if message.reply_to %}
+                        <div class="chat-reply-quote" data-jump-to="{{ message.reply_to.id }}">
+                            <div class="chat-reply-quote-sender">{{ message.reply_to.sender.get_full_name|default:message.reply_to.sender.username }}</div>
+                            <div class="chat-reply-quote-text">{{ message.reply_to.body|truncatechars:60|default:"📎 Attachment" }}</div>
+                        </div>
+                    {% endif %}
+                    <span class="chat-bubble-text">{{ message.body|linebreaksbr }}</span>
+                    {% if message.attachment %}
+                        {% if message.attachment.is_image %}
+                            <div class="chat-attachment-image">
+                                <a href="{{ message.attachment.file.url }}" target="_blank" rel="noopener">
+                                    <img src="{{ message.attachment.file.url }}" alt="{{ message.attachment.original_filename }}">
+                                </a>
+                                <a href="{% url 'file_download' message.attachment.id %}" class="chat-attachment-download" title="Download">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                        {% elif message.attachment.is_video %}
+                            <div class="chat-attachment-image">
+                                <video src="{{ message.attachment.file.url }}" controls preload="metadata"></video>
+                                <a href="{% url 'file_download' message.attachment.id %}" class="chat-attachment-download" title="Download">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                        {% else %}
+                            <a href="{% url 'file_download' message.attachment.id %}" class="chat-attachment-link">
+                                <i class="fa-solid fa-paperclip me-1"></i>{{ message.attachment.original_filename }}
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    <div class="chat-bubble-time">
+                        {{ message.created_at|time:"H:i" }}
+                        {% if message.edited_at %}<span class="text-muted">(edited)</span>{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            {% if not message.is_deleted %}
+                <div class="dropdown chat-bubble-menu">
+                    <button class="btn btn-sm btn-link p-0" data-bs-toggle="dropdown"><i class="fa-solid fa-chevron-down"></i></button>
+                    <ul class="dropdown-menu">
+                        <li class="px-2 py-1 d-flex gap-2">
+                            <span class="react-emoji" data-message-id="{{ message.id }}" data-scope="group">👍</span>
+                            <span class="react-emoji" data-message-id="{{ message.id }}" data-scope="group">❤️</span>
+                            <span class="react-emoji" data-message-id="{{ message.id }}" data-scope="group">😂</span>
+                            <span class="react-emoji" data-message-id="{{ message.id }}" data-scope="group">😮</span>
+                        </li>
+                        <li><button type="button" class="dropdown-item reply-btn" data-message-id="{{ message.id }}" data-scope="group">Reply</button></li>
+                        <li><button type="button" class="dropdown-item pin-btn" data-message-id="{{ message.id }}" data-scope="group">{% if message.is_pinned %}Unpin{% else %}Pin{% endif %}</button></li>
+                        <li><button type="button" class="dropdown-item forward-btn" data-message-id="{{ message.id }}" data-scope="group">Forward</button></li>
+                        {% if message.sender_id == request.user.id %}
+                            <li><button type="button" class="dropdown-item edit-btn" data-message-id="{{ message.id }}" data-scope="group">Edit</button></li>
+                        {% endif %}
+                        {% if message.sender_id == request.user.id or request.user.is_super_admin %}
+                            <li><button type="button" class="dropdown-item text-danger delete-btn" data-message-id="{{ message.id }}" data-scope="group">Delete</button></li>
+                        {% endif %}
+                    </ul>
+                </div>
             {% endif %}
-
-            {{ message.body|linebreaksbr }}
-
-            {% if message.attachment %}
-                <a href="{% url 'file_download' message.attachment.id %}" class="chat-attachment-link">
-                    <i class="fa-solid fa-paperclip me-1"></i>{{ message.attachment.original_filename }}
-                </a>
-            {% endif %}
-
-            <div class="chat-bubble-time">{{ message.created_at|time:"H:i" }}</div>
         </div>
+        {% if not message.is_deleted %}
+            <div class="chat-reactions" data-message-id="{{ message.id }}">
+                {% for reaction in message.reactions.all %}
+                    <span class="reaction-pill">{{ reaction.emoji }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 {% endfor %}

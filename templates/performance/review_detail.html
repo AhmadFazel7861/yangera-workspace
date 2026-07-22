@@ -2,39 +2,86 @@
 {% block title %}Performance Review - Yangera Workspace{% endblock %}
 
 {% block page_content %}
-<div class="card p-4" style="max-width: 650px;">
-    <div class="d-flex justify-content-between align-items-start mb-3">
-        <div>
+<div class="review-card" style="max-width: 650px;">
+    <div class="review-header">
+        <img src="{{ review.employee.profile.avatar_url }}" class="review-avatar">
+        <div class="review-header-info">
             <h4 class="mb-1">{{ review.employee.get_full_name|default:review.employee.username }}</h4>
-            <p class="text-muted small mb-0">{{ review.cycle.name }} — Reviewed by {{ review.reviewer.get_full_name|default:review.reviewer.username }}</p>
+            <p class="text-muted small mb-0">{{ review.cycle.name }} · Reviewed by {{ review.reviewer.get_full_name|default:review.reviewer.username }}</p>
         </div>
-        <div class="text-end">
-            <div class="fs-4 fw-bold">{{ review.average_rating }}/5</div>
-            <div class="text-muted small">Average Rating</div>
+        <div class="review-average-badge">
+            <div class="review-average-number">{{ review.average_rating }}</div>
+            <div class="review-average-label">/5 Average</div>
         </div>
     </div>
 
-    <div class="row g-2 mb-3">
-        <div class="col-6"><span class="small text-muted">Quality of Work:</span> <strong>{{ review.quality_of_work }}/5</strong></div>
-        <div class="col-6"><span class="small text-muted">Communication:</span> <strong>{{ review.communication }}/5</strong></div>
-        <div class="col-6"><span class="small text-muted">Reliability:</span> <strong>{{ review.reliability }}/5</strong></div>
-        <div class="col-6"><span class="small text-muted">Teamwork:</span> <strong>{{ review.teamwork }}/5</strong></div>
+    {% if request.user.is_super_admin %}
+        <div class="d-flex gap-2 mb-3">
+            <a href="{% url 'review_update' review.id %}" class="btn btn-sm btn-outline-secondary">Edit Review</a>
+            <form method="post" action="{% url 'review_delete' review.id %}" onsubmit="return confirm('Delete this review? This cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete Review</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <div class="review-ratings-grid">
+        <div class="review-rating-row">
+            <span class="review-rating-label">Quality of Work</span>
+            <div class="review-rating-bar"><div class="review-rating-fill" style="width: {% widthratio review.quality_of_work 5 100 %}%;"></div></div>
+            <span class="review-rating-score">{{ review.quality_of_work }}/5</span>
+        </div>
+        <div class="review-rating-row">
+            <span class="review-rating-label">Communication</span>
+            <div class="review-rating-bar"><div class="review-rating-fill" style="width: {% widthratio review.communication 5 100 %}%;"></div></div>
+            <span class="review-rating-score">{{ review.communication }}/5</span>
+        </div>
+        <div class="review-rating-row">
+            <span class="review-rating-label">Reliability</span>
+            <div class="review-rating-bar"><div class="review-rating-fill" style="width: {% widthratio review.reliability 5 100 %}%;"></div></div>
+            <span class="review-rating-score">{{ review.reliability }}/5</span>
+        </div>
+        <div class="review-rating-row">
+            <span class="review-rating-label">Teamwork</span>
+            <div class="review-rating-bar"><div class="review-rating-fill" style="width: {% widthratio review.teamwork 5 100 %}%;"></div></div>
+            <span class="review-rating-score">{{ review.teamwork }}/5</span>
+        </div>
     </div>
 
-    {% if review.strengths %}<p class="small mb-2"><strong>Strengths:</strong><br>{{ review.strengths|linebreaksbr }}</p>{% endif %}
-    {% if review.areas_for_improvement %}<p class="small mb-2"><strong>Areas for Improvement:</strong><br>{{ review.areas_for_improvement|linebreaksbr }}</p>{% endif %}
-    {% if review.manager_comments %}<p class="small mb-3"><strong>Comments:</strong><br>{{ review.manager_comments|linebreaksbr }}</p>{% endif %}
+    {% if review.strengths %}
+        <div class="review-section review-section-strengths">
+            <div class="review-section-title"><i class="fa-solid fa-star me-2"></i>Strengths</div>
+            <p class="review-section-text">{{ review.strengths|linebreaksbr }}</p>
+        </div>
+    {% endif %}
+
+    {% if review.areas_for_improvement %}
+        <div class="review-section review-section-improvement">
+            <div class="review-section-title"><i class="fa-solid fa-arrow-trend-up me-2"></i>Areas for Improvement</div>
+            <p class="review-section-text">{{ review.areas_for_improvement|linebreaksbr }}</p>
+        </div>
+    {% endif %}
+
+    {% if review.manager_comments %}
+        <div class="review-section review-section-comments">
+            <div class="review-section-title"><i class="fa-solid fa-comment me-2"></i>Comments</div>
+            <p class="review-section-text">{{ review.manager_comments|linebreaksbr }}</p>
+        </div>
+    {% endif %}
 
     {% if is_owner %}
-        <hr>
-        {% if review.acknowledged_by_employee %}
-            <p class="text-success small mb-0"><i class="fa-solid fa-check-circle me-1"></i>Acknowledged on {{ review.acknowledged_at|date:"M d, Y" }}</p>
-        {% else %}
-            <form method="post">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary">I have read this review</button>
-            </form>
-        {% endif %}
+        <div class="review-ack-area">
+            {% if review.acknowledged_by_employee %}
+                <div class="review-ack-badge">
+                    <i class="fa-solid fa-circle-check me-2"></i>Acknowledged on {{ review.acknowledged_at|date:"M d, Y" }}
+                </div>
+            {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary w-100">I have read this review</button>
+                </form>
+            {% endif %}
+        </div>
     {% endif %}
 </div>
 {% endblock %}
